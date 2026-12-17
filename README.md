@@ -12,7 +12,7 @@ This pack organizes a five-hour MVP build for DealBrief AI: a sales meeting inte
 
 | Person | Ownership | Branch |
 |---|---|---|
-| Karthikeya | Workflow orchestration and integration | `feat/workflow-karthikeya` |
+| Karthikeya | Workflow orchestration, integration, Hindsight adapter | `feat/workflow-karthikeya` |
 | dhar | Hindsight memory | `feat/memory-dhar` |
 | Dumbledor | MiMo/OpenRouter LLM and prompts | `feat/llm-dumbledor` |
 | Nishitha(J) | Streamlit UI | `feat/ui-nishitha` |
@@ -43,3 +43,81 @@ streamlit run app.py
 ```
 
 The repository's real `requirements.txt`, `.env.example`, and app entry point should be created/verified by the team. Never commit `.env` or real customer data.
+
+## Quick Demo
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Set API key (optional for demo, required for Hindsight integration)
+export OPENROUTER_API_KEY="your-key"
+export HINDSIGHT_API_KEY="your-key"  # For real memory retention
+
+# Run tests
+python3 -m pytest tests/test_workflow.py -v
+
+# Start the app
+streamlit run app.py
+```
+
+## Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Streamlit UI (app.py)                   │
+└───────────────────────┬─────────────────────────────────────┘
+                        │
+┌───────────────────────▼─────────────────────────────────────┐
+│              Workflow Orchestration (services/workflow.py)  │
+│  - analyze_meeting()  → LLM extraction                      │
+│  - approve_and_save_meeting() → DB + Hindsight retention    │
+│  - prepare_brief() → Recall + Briefing generation          │
+└───────────────────────┬─────────────────────────────────────┘
+                        │
+        ┌───────────────┴───────────────┐
+        ▼                               ▼
+┌───────┴───────┐             ┌────────┴────────┐
+│  LLM Adapter  │             │  Memory Adapter │
+│  (services/llm.py)        │  (services/memory.py)│
+│  - extract_meeting()       │  - ensure_deal_bank()  │
+│  - generate_brief()        │  - retain_approved_meeting()│
+│  - get_health()            │  - recall_deal()       │
+└───────┬───────┘             └────────┬────────┘
+        │                                │
+        ▼                                ▼
+┌───────┴───────┐              ┌─────────┴─────────┐
+│   OpenRouter  │              │   Hindsight Cloud │
+│   (LLM)       │              │   (Memory Bank/Deal)│
+└───────────────┘              └───────────────────┘
+```
+
+## Memory Model
+
+- **One bank per deal**: Each deal has an isolated memory bank derived from its UUID
+- **Bank ID derivation**: `deal-bank-{deal_id}` (never exposed to UI)
+- **Retention**: Only after human approval, structured content with status (confirmed/inferred/unconfirmed)
+- **Recall**: Used during briefing generation, bounded token budget (default 1200 tokens)
+
+## Documentation
+
+- `docs/INTEGRATION_CONTRACTS.md` - Service contracts and data schemas
+- `docs/INTEGRATION_STATUS.md` - Component completion status
+- `docs/MEMORY_DESIGN.md` - Hindsight SDK integration details
+- `models/schemas.py` - Pydantic validation models
+
+## Tests
+
+Run the full integration test suite:
+
+```bash
+python3 -m pytest tests/test_workflow.py -v
+```
+
+All 9 tests pass, covering:
+- Unknown deal rejection
+- Empty transcript handling
+- Memory retention and recall
+- Duplicate prevention
+- Failed retain handling
+- End-to-end workflow

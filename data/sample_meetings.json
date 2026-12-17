@@ -1,4 +1,1003 @@
 {
+  "seed_version": "1.0.0",
+  "generated_for": "DealBrief AI Hackathon MVP",
+  "deals": [
+    {
+      "id": "deal-northstar",
+      "company_name": "Northstar Logistics",
+      "deal_name": "Northstar Fleet Dispatch AI",
+      "stage": "proposal",
+      "owner_name": "Jordan Patel",
+      "estimated_value": 145000.0,
+      "currency": "USD",
+      "hindsight_bank_id": "bank-northstar-logistics",
+      "meetings": [
+        {
+          "id": "mtg-northstar-01",
+          "meeting_date": "2026-01-12T15:00:00Z",
+          "title": "Discovery: Regional Hub Dispatch Triage",
+          "approved": true,
+          "approved_by": "Jordan Patel",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Maya Lin (VP Operations): Across our 12 regional hubs, dispatchers spend two hours each morning sorting carrier delay alerts. We need automated exception summaries before the 7 AM shift handoff.\nDevon Brooks (IT Security Lead): My main concern is SOC 2 Type II compliance and whether carrier webhooks expose driver PII into external model logs.\nJordan Patel (AE): Understood. We can strip driver identifiers before extraction and keep raw records inside your SQLite store.",
+          "extraction": {
+            "summary": "Initial discovery covering 12 regional dispatch hubs and security concern over SOC 2 Type II and webhook PII exposure.",
+            "needs": [
+              "Automated carrier delay exception summaries before 7 AM shift handoff across 12 regional hubs"
+            ],
+            "concerns": [
+              "SOC 2 Type II compliance verification and potential driver PII exposure in carrier webhooks"
+            ],
+            "decisions": [],
+            "facts": [
+              {
+                "category": "need",
+                "summary": "Dispatchers across 12 regional hubs need automated delay exception summaries before 7 AM shift handoff.",
+                "evidence_quote": "Across our 12 regional hubs, dispatchers spend two hours each morning sorting carrier delay alerts. We need automated exception summaries before the 7 AM shift handoff.",
+                "confidence": 0.96
+              },
+              {
+                "category": "concern",
+                "summary": "IT Security requires SOC 2 Type II evidence and assurance that carrier webhooks do not leak driver PII.",
+                "evidence_quote": "My main concern is SOC 2 Type II compliance and whether carrier webhooks expose driver PII into external model logs.",
+                "confidence": 0.95
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-northstar-maya",
+                "name": "Maya Lin",
+                "role": "VP Operations",
+                "sentiment": "positive",
+                "notes": "Economic buyer championing 7 AM handoff automation."
+              },
+              {
+                "id": "stk-northstar-devon",
+                "name": "Devon Brooks",
+                "role": "IT Security Lead",
+                "sentiment": "skeptical",
+                "notes": "Security gatekeeper focused on SOC 2 Type II and PII redaction."
+              }
+            ],
+            "attendees": [
+              "Maya Lin",
+              "Devon Brooks",
+              "Jordan Patel"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-northstar-01",
+                "description": "Share webhook PII redaction architecture overview for security review",
+                "owner": "Jordan Patel",
+                "due_date": "2026-01-19",
+                "status": "completed",
+                "evidence_quote": "We can strip driver identifiers before extraction and keep raw records inside your SQLite store."
+              }
+            ],
+            "next_steps": [
+              "Schedule security deep-dive with Devon Brooks on webhook redaction"
+            ],
+            "recommended_stage": "discovery"
+          }
+        },
+        {
+          "id": "mtg-northstar-02",
+          "meeting_date": "2026-01-26T16:00:00Z",
+          "title": "Security Review: Webhook Tokenization & SOC 2",
+          "approved": true,
+          "approved_by": "Jordan Patel",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Devon Brooks (IT Security Lead): Following up on my webhook PII concern from our last call, your redaction middleware strips driver names and license numbers before any prompt leaves our boundary.\nMaya Lin (VP Operations): Great. Let us decide now to run a field-level tokenization sandbox test using anonymized January manifests.\nJordan Patel (AE): I will deliver the formal SOC 2 Type II attestation packet and redaction specification by February 2.",
+          "extraction": {
+            "summary": "Security review addressed prior webhook PII concern; team agreed on tokenization sandbox test and formal SOC 2 packet delivery.",
+            "needs": [
+              "Anonymized January manifest validation in sandbox"
+            ],
+            "concerns": [
+              "Awaiting formal SOC 2 Type II attestation packet"
+            ],
+            "decisions": [
+              "Proceed with field-level tokenization sandbox test on anonymized January manifests"
+            ],
+            "facts": [
+              {
+                "category": "decision",
+                "summary": "Team agreed to run a field-level tokenization sandbox test on anonymized January manifests.",
+                "evidence_quote": "Let us decide now to run a field-level tokenization sandbox test using anonymized January manifests.",
+                "confidence": 0.94
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-northstar-devon-2",
+                "name": "Devon Brooks",
+                "role": "IT Security Lead",
+                "sentiment": "neutral",
+                "notes": "Satisfied with redaction middleware design pending SOC 2 packet."
+              }
+            ],
+            "attendees": [
+              "Maya Lin",
+              "Devon Brooks",
+              "Jordan Patel"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-northstar-02",
+                "description": "Deliver formal SOC 2 Type II attestation packet and webhook payload redaction spec",
+                "owner": "Jordan Patel",
+                "due_date": "2026-02-02",
+                "status": "completed",
+                "evidence_quote": "I will deliver the formal SOC 2 Type II attestation packet and redaction specification by February 2."
+              }
+            ],
+            "next_steps": [
+              "Execute tokenization sandbox audit before commercial scope sign-off"
+            ],
+            "recommended_stage": "proposal"
+          }
+        },
+        {
+          "id": "mtg-northstar-03",
+          "meeting_date": "2026-02-09T15:30:00Z",
+          "title": "Proposal Alignment: Pilot Scope Refinement",
+          "approved": false,
+          "approved_by": null,
+          "memory_sync_status": "pending",
+          "raw_transcript": "Devon Brooks (IT Security Lead): The SOC 2 packet checked out and the sandbox redaction audit passed with zero leaked fields, so security sign-off is complete.\nMaya Lin (VP Operations): Rather than rolling out to all 12 hubs on day one, we are changing Phase 1 scope to 4 pilot hubs in the Midwest corridor.\nMaya Lin (VP Operations): Next step, I will circulate the pilot MSA redlines to our legal counsel by February 18.",
+          "extraction": {
+            "summary": "Security concern resolved after sandbox audit passed; Phase 1 scope narrowed from 12 hubs to 4 Midwest pilot hubs.",
+            "needs": [
+              "4-hub Midwest pilot rollout before full 12-hub expansion"
+            ],
+            "concerns": [],
+            "decisions": [
+              "Security sign-off granted after zero-leak sandbox audit",
+              "Adjusted initial rollout from 12 hubs to 4 Midwest pilot hubs"
+            ],
+            "facts": [
+              {
+                "category": "resolution",
+                "summary": "SOC 2 Type II and webhook PII security concern is fully resolved following sandbox audit.",
+                "evidence_quote": "The SOC 2 packet checked out and the sandbox redaction audit passed with zero leaked fields, so security sign-off is complete.",
+                "confidence": 0.97
+              },
+              {
+                "category": "scope_change",
+                "summary": "Initial deployment scope changed from 12 regional hubs to 4 Midwest pilot hubs.",
+                "evidence_quote": "Rather than rolling out to all 12 hubs on day one, we are changing Phase 1 scope to 4 pilot hubs in the Midwest corridor.",
+                "confidence": 0.95
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-northstar-devon-3",
+                "name": "Devon Brooks",
+                "role": "IT Security Lead",
+                "sentiment": "positive",
+                "notes": "Security sign-off completed."
+              }
+            ],
+            "attendees": [
+              "Maya Lin",
+              "Devon Brooks",
+              "Jordan Patel"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-northstar-03",
+                "description": "Circulate pilot MSA redlines to Northstar legal counsel",
+                "owner": "Maya Lin",
+                "due_date": "2026-02-18",
+                "status": "open",
+                "evidence_quote": "Next step, I will circulate the pilot MSA redlines to our legal counsel by February 18."
+              }
+            ],
+            "next_steps": [
+              "Legal review of pilot MSA redlines for 4 Midwest hubs"
+            ],
+            "recommended_stage": "negotiation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deal-beacon",
+      "company_name": "Beacon Health Systems",
+      "deal_name": "Beacon Clinical Intake Copilot",
+      "stage": "negotiation",
+      "owner_name": "Elena Morales",
+      "estimated_value": 280000.0,
+      "currency": "USD",
+      "hindsight_bank_id": "bank-beacon-health",
+      "meetings": [
+        {
+          "id": "mtg-beacon-01",
+          "meeting_date": "2026-01-15T14:00:00Z",
+          "title": "Discovery: Outpatient Intake Triage Workflow",
+          "approved": true,
+          "approved_by": "Elena Morales",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Dr. Priya Nair (Chief Medical Officer): Clinicians are spending 18 minutes per patient re-keying intake notes into the EHR. We need structured triage summaries ready prior to consults.\nMarcus Grant (Compliance Director): Under HIPAA we cannot tolerate third-party prompt retention. Any deal stops unless we have an executed BAA and zero-retention routing.\nElena Morales (AE): We support zero-retention endpoints and execute a standard HIPAA BAA.",
+          "extraction": {
+            "summary": "Established outpatient intake triage need and critical HIPAA BAA plus zero-retention compliance blocker.",
+            "needs": [
+              "Structured pre-consult triage summaries to eliminate 18-minute EHR re-keying"
+            ],
+            "concerns": [
+              "HIPAA BAA requirement and strict zero-retention LLM routing policy"
+            ],
+            "decisions": [],
+            "facts": [
+              {
+                "category": "need",
+                "summary": "Clinicians spend 18 minutes per patient re-keying intake notes and need pre-consult structured summaries.",
+                "evidence_quote": "Clinicians are spending 18 minutes per patient re-keying intake notes into the EHR. We need structured triage summaries ready prior to consults.",
+                "confidence": 0.96
+              },
+              {
+                "category": "concern",
+                "summary": "Compliance blocks deployment without an executed HIPAA BAA and zero-retention model routing.",
+                "evidence_quote": "Under HIPAA we cannot tolerate third-party prompt retention. Any deal stops unless we have an executed BAA and zero-retention routing.",
+                "confidence": 0.98
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-beacon-priya",
+                "name": "Dr. Priya Nair",
+                "role": "Chief Medical Officer",
+                "sentiment": "positive",
+                "notes": "Clinical sponsor focused on saving 18 minutes per visit."
+              },
+              {
+                "id": "stk-beacon-marcus",
+                "name": "Marcus Grant",
+                "role": "Compliance Director",
+                "sentiment": "blocker",
+                "notes": "Requires BAA and verified zero-retention inference."
+              }
+            ],
+            "attendees": [
+              "Dr. Priya Nair",
+              "Marcus Grant",
+              "Elena Morales"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-beacon-01",
+                "description": "Provide zero-retention endpoint architecture note to Compliance",
+                "owner": "Elena Morales",
+                "due_date": "2026-01-22",
+                "status": "completed",
+                "evidence_quote": "We support zero-retention endpoints and execute a standard HIPAA BAA."
+              }
+            ],
+            "next_steps": [
+              "Review zero-retention compliance evidence with Marcus Grant"
+            ],
+            "recommended_stage": "discovery"
+          }
+        },
+        {
+          "id": "mtg-beacon-02",
+          "meeting_date": "2026-01-29T14:00:00Z",
+          "title": "Architecture & Compliance Checkpoint",
+          "approved": true,
+          "approved_by": "Elena Morales",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Marcus Grant (Compliance Director): Regarding my earlier zero-retention concern, your architecture note satisfies our retention policy provided audit logs stay in our local database.\nDr. Priya Nair (Chief Medical Officer): Excellent. We have decided to proceed with the local SQLite audit ledger and your standard BAA addendum.\nElena Morales (AE): I will send over the countersigned BAA draft by February 5.",
+          "extraction": {
+            "summary": "Addressed zero-retention compliance concern with local audit ledger; approved moving forward to BAA signing.",
+            "needs": [
+              "Audit logs retained in Beacon local database"
+            ],
+            "concerns": [
+              "Countersigned HIPAA BAA still pending execution"
+            ],
+            "decisions": [
+              "Adopt local SQLite audit ledger alongside HIPAA BAA addendum"
+            ],
+            "facts": [
+              {
+                "category": "decision",
+                "summary": "Beacon approved the local audit ledger architecture and BAA addendum path.",
+                "evidence_quote": "We have decided to proceed with the local SQLite audit ledger and your standard BAA addendum.",
+                "confidence": 0.94
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-beacon-marcus-2",
+                "name": "Marcus Grant",
+                "role": "Compliance Director",
+                "sentiment": "neutral",
+                "notes": "Satisfied with zero-retention design pending signed BAA."
+              }
+            ],
+            "attendees": [
+              "Dr. Priya Nair",
+              "Marcus Grant",
+              "Elena Morales"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-beacon-02",
+                "description": "Send countersigned HIPAA BAA draft to Beacon compliance",
+                "owner": "Elena Morales",
+                "due_date": "2026-02-05",
+                "status": "completed",
+                "evidence_quote": "I will send over the countersigned BAA draft by February 5."
+              }
+            ],
+            "next_steps": [
+              "Finalize BAA signatures and confirm clinic licensing volume"
+            ],
+            "recommended_stage": "proposal"
+          }
+        },
+        {
+          "id": "mtg-beacon-03",
+          "meeting_date": "2026-02-12T15:00:00Z",
+          "title": "Commercial Expansion & EHR Sandbox Kickoff",
+          "approved": true,
+          "approved_by": "Elena Morales",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Marcus Grant (Compliance Director): Our compliance team executed the HIPAA BAA yesterday, so that concern is closed.\nDr. Priya Nair (Chief Medical Officer): Because our north campus joined the rollout, we are expanding the seat count from 150 clinicians to 220 across two outpatient clinics.\nDr. Priya Nair (Chief Medical Officer): As our next step, I will schedule the EHR sandbox integration kickoff by February 24.",
+          "extraction": {
+            "summary": "HIPAA BAA executed and concern closed; seat scope expanded from 150 to 220 clinicians; EHR sandbox kickoff scheduled.",
+            "needs": [
+              "220 clinician seats across two outpatient clinics"
+            ],
+            "concerns": [],
+            "decisions": [
+              "HIPAA BAA executed and compliance gate cleared",
+              "Expanded deployment from 150 to 220 clinician seats"
+            ],
+            "facts": [
+              {
+                "category": "resolution",
+                "summary": "HIPAA BAA has been executed, closing the compliance blocker.",
+                "evidence_quote": "Our compliance team executed the HIPAA BAA yesterday, so that concern is closed.",
+                "confidence": 0.98
+              },
+              {
+                "category": "scope_change",
+                "summary": "Deployment seat count increased from 150 to 220 clinicians across two clinics.",
+                "evidence_quote": "we are expanding the seat count from 150 clinicians to 220 across two outpatient clinics.",
+                "confidence": 0.97
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-beacon-marcus-3",
+                "name": "Marcus Grant",
+                "role": "Compliance Director",
+                "sentiment": "positive",
+                "notes": "BAA signed; compliance cleared."
+              }
+            ],
+            "attendees": [
+              "Dr. Priya Nair",
+              "Marcus Grant",
+              "Elena Morales"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-beacon-03",
+                "description": "Schedule EHR sandbox integration kickoff with clinical IT",
+                "owner": "Dr. Priya Nair",
+                "due_date": "2026-02-24",
+                "status": "open",
+                "evidence_quote": "As our next step, I will schedule the EHR sandbox integration kickoff by February 24."
+              }
+            ],
+            "next_steps": [
+              "Run EHR sandbox integration kickoff across both outpatient clinics"
+            ],
+            "recommended_stage": "negotiation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deal-copperleaf",
+      "company_name": "Copperleaf Manufacturing",
+      "deal_name": "Copperleaf Quality & Supplier Portal",
+      "stage": "discovery",
+      "owner_name": "Samir Rao",
+      "estimated_value": 95000.0,
+      "currency": "USD",
+      "hindsight_bank_id": "bank-copperleaf-mfg",
+      "meetings": [
+        {
+          "id": "mtg-copperleaf-01",
+          "meeting_date": "2026-01-19T17:00:00Z",
+          "title": "Discovery: Supplier Defect Root-Cause Tracking",
+          "approved": true,
+          "approved_by": "Samir Rao",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Hannah Cho (Plant Operations Director): We need consistent defect root-cause tracking across our Tier-2 aluminum suppliers before quarterly reviews.\nTrevor Vance (Procurement Manager): Our legacy ERP has no REST API and only exports nightly CSV batches, which worries us for integration.\nSamir Rao (AE): Let us test batch CSV ingestion before proposing any middleware.",
+          "extraction": {
+            "summary": "Identified supplier defect tracking need and legacy ERP constraint limiting exports to nightly CSVs.",
+            "needs": [
+              "Defect root-cause tracking across Tier-2 aluminum suppliers"
+            ],
+            "concerns": [
+              "Legacy ERP lacks REST API and only outputs nightly CSV batches"
+            ],
+            "decisions": [],
+            "facts": [
+              {
+                "category": "need",
+                "summary": "Plant operations needs defect root-cause tracking for Tier-2 aluminum suppliers.",
+                "evidence_quote": "We need consistent defect root-cause tracking across our Tier-2 aluminum suppliers before quarterly reviews.",
+                "confidence": 0.95
+              },
+              {
+                "category": "concern",
+                "summary": "Legacy ERP exports only nightly CSVs and has no REST API.",
+                "evidence_quote": "Our legacy ERP has no REST API and only exports nightly CSV batches, which worries us for integration.",
+                "confidence": 0.96
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-copperleaf-hannah",
+                "name": "Hannah Cho",
+                "role": "Plant Operations Director",
+                "sentiment": "positive",
+                "notes": "Operational sponsor driving supplier quality visibility."
+              },
+              {
+                "id": "stk-copperleaf-trevor",
+                "name": "Trevor Vance",
+                "role": "Procurement Manager",
+                "sentiment": "neutral",
+                "notes": "Concerned about ERP integration complexity."
+              }
+            ],
+            "attendees": [
+              "Hannah Cho",
+              "Trevor Vance",
+              "Samir Rao"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-copperleaf-01",
+                "description": "Share anonymized sample nightly ERP defect CSV schema",
+                "owner": "Trevor Vance",
+                "due_date": "2026-01-26",
+                "status": "completed",
+                "evidence_quote": "Our legacy ERP has no REST API and only exports nightly CSV batches, which worries us for integration."
+              }
+            ],
+            "next_steps": [
+              "Evaluate CSV batch ingestion feasibility"
+            ],
+            "recommended_stage": "discovery"
+          }
+        },
+        {
+          "id": "mtg-copperleaf-02",
+          "meeting_date": "2026-02-02T17:00:00Z",
+          "title": "Technical Fit: SFTP CSV Batch Ingestion",
+          "approved": true,
+          "approved_by": "Samir Rao",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Samir Rao (AE): Addressing the nightly ERP CSV concern from our kickoff, our SFTP watcher processes 50,000 rows in under two minutes.\nTrevor Vance (Procurement Manager): That removes the middleware cost. We decide to use SFTP batch ingestion for Phase 1 instead of building custom ERP connectors.\nSamir Rao (AE): I will run a formal benchmark on your anonymized defect file by February 9.",
+          "extraction": {
+            "summary": "Addressed ERP CSV limitation via SFTP watcher; decided against custom middleware for Phase 1.",
+            "needs": [
+              "Nightly SFTP CSV ingestion watcher"
+            ],
+            "concerns": [
+              "Benchmark confirmation on full anonymized defect file"
+            ],
+            "decisions": [
+              "Use SFTP batch CSV ingestion for Phase 1 instead of custom ERP middleware"
+            ],
+            "facts": [
+              {
+                "category": "decision",
+                "summary": "Team decided to use SFTP batch ingestion for Phase 1 rather than custom ERP middleware.",
+                "evidence_quote": "We decide to use SFTP batch ingestion for Phase 1 instead of building custom ERP connectors.",
+                "confidence": 0.95
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-copperleaf-trevor-2",
+                "name": "Trevor Vance",
+                "role": "Procurement Manager",
+                "sentiment": "positive",
+                "notes": "Relieved custom middleware is unnecessary."
+              }
+            ],
+            "attendees": [
+              "Hannah Cho",
+              "Trevor Vance",
+              "Samir Rao"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-copperleaf-02",
+                "description": "Run ingestion benchmark on anonymized ERP defect CSV",
+                "owner": "Samir Rao",
+                "due_date": "2026-02-09",
+                "status": "completed",
+                "evidence_quote": "I will run a formal benchmark on your anonymized defect file by February 9."
+              }
+            ],
+            "next_steps": [
+              "Confirm Phase 1 target plant and pilot suppliers"
+            ],
+            "recommended_stage": "discovery"
+          }
+        },
+        {
+          "id": "mtg-copperleaf-03",
+          "meeting_date": "2026-02-16T17:00:00Z",
+          "title": "Pilot Planning: Plant Location Switch",
+          "approved": false,
+          "approved_by": null,
+          "memory_sync_status": "failed",
+          "raw_transcript": "Samir Rao (AE): The benchmark completed in 74 seconds with zero parsing errors, resolving the ERP ingestion concern.\nHannah Cho (Plant Operations Director): Due to our Q2 ISO audit schedule, we are changing the Phase 1 pilot plant from Toledo to our Monterrey facility.\nTrevor Vance (Procurement Manager): Next step, I will nominate 3 Monterrey Tier-2 suppliers for onboarding by February 27.",
+          "extraction": {
+            "summary": "ERP benchmark concern resolved; pilot site switched from Toledo to Monterrey; 3 pilot suppliers to be nominated.",
+            "needs": [
+              "Monterrey plant onboarding ahead of Q2 ISO audit"
+            ],
+            "concerns": [],
+            "decisions": [
+              "ERP ingestion concern resolved after 74-second benchmark",
+              "Switched Phase 1 pilot location from Toledo to Monterrey"
+            ],
+            "facts": [
+              {
+                "category": "resolution",
+                "summary": "ERP CSV ingestion concern resolved after 74-second zero-error benchmark.",
+                "evidence_quote": "The benchmark completed in 74 seconds with zero parsing errors, resolving the ERP ingestion concern.",
+                "confidence": 0.97
+              },
+              {
+                "category": "scope_change",
+                "summary": "Phase 1 pilot location changed from Toledo to Monterrey due to Q2 ISO audit.",
+                "evidence_quote": "we are changing the Phase 1 pilot plant from Toledo to our Monterrey facility.",
+                "confidence": 0.96
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-copperleaf-hannah-3",
+                "name": "Hannah Cho",
+                "role": "Plant Operations Director",
+                "sentiment": "positive",
+                "notes": "Confirmed Monterrey plant priority."
+              }
+            ],
+            "attendees": [
+              "Hannah Cho",
+              "Trevor Vance",
+              "Samir Rao"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-copperleaf-03",
+                "description": "Nominate 3 Monterrey Tier-2 aluminum suppliers for Phase 1 pilot",
+                "owner": "Trevor Vance",
+                "due_date": "2026-02-27",
+                "status": "open",
+                "evidence_quote": "Next step, I will nominate 3 Monterrey Tier-2 suppliers for onboarding by February 27."
+              }
+            ],
+            "next_steps": [
+              "Configure SFTP drop for Monterrey pilot suppliers"
+            ],
+            "recommended_stage": "proposal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deal-solstice",
+      "company_name": "Solstice Energy Grid",
+      "deal_name": "Solstice Substation Ops Briefings",
+      "stage": "proposal",
+      "owner_name": "Jordan Patel",
+      "estimated_value": 320000.0,
+      "currency": "USD",
+      "hindsight_bank_id": "bank-solstice-grid",
+      "meetings": [
+        {
+          "id": "mtg-solstice-01",
+          "meeting_date": "2026-01-21T13:30:00Z",
+          "title": "Discovery: Control Center Shift Briefings",
+          "approved": true,
+          "approved_by": "Jordan Patel",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Owen Gallagher (Director of Grid Reliability): Our regional grid control centers need standardized shift-handoff and outage postmortem briefings.\nNadine Al-Mansoor (VP Infrastructure): My concern is storm failover. If the external cloud memory service goes down, we cannot lose locally logged incident records.\nJordan Patel (AE): Local persistence must remain independent from cloud sync so records never vanish.",
+          "extraction": {
+            "summary": "Captured shift-handoff briefing needs across grid control centers and outage resilience concern.",
+            "needs": [
+              "Standardized shift-handoff and outage postmortem briefings across control centers"
+            ],
+            "concerns": [
+              "Risk of losing incident records if cloud memory/inference service is unreachable during storms"
+            ],
+            "decisions": [],
+            "facts": [
+              {
+                "category": "need",
+                "summary": "Grid control centers require standardized shift-handoff and outage postmortem briefings.",
+                "evidence_quote": "Our regional grid control centers need standardized shift-handoff and outage postmortem briefings.",
+                "confidence": 0.96
+              },
+              {
+                "category": "concern",
+                "summary": "VP Infrastructure requires local persistence so records are never lost when cloud services fail.",
+                "evidence_quote": "If the external cloud memory service goes down, we cannot lose locally logged incident records.",
+                "confidence": 0.97
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-solstice-owen",
+                "name": "Owen Gallagher",
+                "role": "Director of Grid Reliability",
+                "sentiment": "positive",
+                "notes": "Operational sponsor for shift briefings."
+              },
+              {
+                "id": "stk-solstice-nadine",
+                "name": "Nadine Al-Mansoor",
+                "role": "VP Infrastructure",
+                "sentiment": "skeptical",
+                "notes": "Focused on storm failover and local system-of-record durability."
+              }
+            ],
+            "attendees": [
+              "Owen Gallagher",
+              "Nadine Al-Mansoor",
+              "Jordan Patel"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-solstice-01",
+                "description": "Demonstrate decoupled local SQLite persistence when memory sync is offline",
+                "owner": "Jordan Patel",
+                "due_date": "2026-02-04",
+                "status": "completed",
+                "evidence_quote": "Local persistence must remain independent from cloud sync so records never vanish."
+              }
+            ],
+            "next_steps": [
+              "Walk through offline failover architecture in next engineering call"
+            ],
+            "recommended_stage": "discovery"
+          }
+        },
+        {
+          "id": "mtg-solstice-02",
+          "meeting_date": "2026-02-04T13:30:00Z",
+          "title": "Resilience Demo: Offline Queue & Sync States",
+          "approved": true,
+          "approved_by": "Jordan Patel",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Nadine Al-Mansoor (VP Infrastructure): Revisiting my storm failover concern, seeing the records commit to SQLite with pending and failed sync statuses directly answers that gap.\nOwen Gallagher (Director of Grid Reliability): Agreed. We are deciding to mandate offline-first SQLite persistence with explicit pending, synced, and failed sync tracking in the contract.\nJordan Patel (AE): I will send the failover architecture diagram and commercial SLA terms by February 11.",
+          "extraction": {
+            "summary": "Demonstrated offline SQLite persistence with explicit sync tracking; decided to make it a contractual requirement.",
+            "needs": [
+              "Explicit pending/synced/failed sync state tracking"
+            ],
+            "concerns": [
+              "Tabletop failover drill still required before committee submission"
+            ],
+            "decisions": [
+              "Mandate offline-first SQLite persistence with explicit memory sync status tracking"
+            ],
+            "facts": [
+              {
+                "category": "decision",
+                "summary": "Solstice mandated offline-first SQLite persistence with explicit pending/synced/failed tracking.",
+                "evidence_quote": "We are deciding to mandate offline-first SQLite persistence with explicit pending, synced, and failed sync tracking in the contract.",
+                "confidence": 0.96
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-solstice-nadine-2",
+                "name": "Nadine Al-Mansoor",
+                "role": "VP Infrastructure",
+                "sentiment": "neutral",
+                "notes": "Satisfied with architecture; awaits tabletop drill."
+              }
+            ],
+            "attendees": [
+              "Owen Gallagher",
+              "Nadine Al-Mansoor",
+              "Jordan Patel"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-solstice-02",
+                "description": "Deliver failover architecture diagram and SLA terms",
+                "owner": "Jordan Patel",
+                "due_date": "2026-02-11",
+                "status": "completed",
+                "evidence_quote": "I will send the failover architecture diagram and commercial SLA terms by February 11."
+              }
+            ],
+            "next_steps": [
+              "Conduct tabletop failover drill and finalize pricing structure"
+            ],
+            "recommended_stage": "proposal"
+          }
+        },
+        {
+          "id": "mtg-solstice-03",
+          "meeting_date": "2026-02-18T13:30:00Z",
+          "title": "Failover Drill Sign-Off & Commercial Tiering",
+          "approved": true,
+          "approved_by": "Jordan Patel",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Owen Gallagher (Director of Grid Reliability): Yesterday's tabletop failover drill passed cleanly, so the storm outage resilience concern is resolved.\nNadine Al-Mansoor (VP Infrastructure): On commercials, we are switching from per-operator licensing to a flat per-control-center enterprise tier.\nNadine Al-Mansoor (VP Infrastructure): My next step is presenting the final commercial proposal to our capital committee by March 4.",
+          "extraction": {
+            "summary": "Failover concern resolved after tabletop drill; commercial model updated to per-control-center tier; capital committee presentation scheduled.",
+            "needs": [
+              "Per-control-center enterprise licensing tier"
+            ],
+            "concerns": [],
+            "decisions": [
+              "Storm failover resilience concern resolved after tabletop drill",
+              "Changed pricing model from per-operator to per-control-center enterprise tier"
+            ],
+            "facts": [
+              {
+                "category": "resolution",
+                "summary": "Storm failover resilience concern resolved following successful tabletop drill.",
+                "evidence_quote": "Yesterday's tabletop failover drill passed cleanly, so the storm outage resilience concern is resolved.",
+                "confidence": 0.97
+              },
+              {
+                "category": "commercial_change",
+                "summary": "Licensing changed from per-operator to per-control-center enterprise tier.",
+                "evidence_quote": "we are switching from per-operator licensing to a flat per-control-center enterprise tier.",
+                "confidence": 0.95
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-solstice-nadine-3",
+                "name": "Nadine Al-Mansoor",
+                "role": "VP Infrastructure",
+                "sentiment": "positive",
+                "notes": "Sponsoring capital committee approval."
+              }
+            ],
+            "attendees": [
+              "Owen Gallagher",
+              "Nadine Al-Mansoor",
+              "Jordan Patel"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-solstice-03",
+                "description": "Present commercial proposal to Solstice capital committee",
+                "owner": "Nadine Al-Mansoor",
+                "due_date": "2026-03-04",
+                "status": "open",
+                "evidence_quote": "My next step is presenting the final commercial proposal to our capital committee by March 4."
+              }
+            ],
+            "next_steps": [
+              "Await capital committee decision after March 4 presentation"
+            ],
+            "recommended_stage": "negotiation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deal-harborline",
+      "company_name": "Harborline Retail Group",
+      "deal_name": "Harborline Merchandising Deal Desk",
+      "stage": "won",
+      "owner_name": "Elena Morales",
+      "estimated_value": 185000.0,
+      "currency": "EUR",
+      "hindsight_bank_id": "bank-harborline-retail",
+      "meetings": [
+        {
+          "id": "mtg-harborline-01",
+          "meeting_date": "2026-01-08T10:00:00Z",
+          "title": "Discovery: Vendor Rebate Negotiation Tracking",
+          "approved": true,
+          "approved_by": "Elena Morales",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Lukas Weber (Head of Merchandising): We manage rebate terms across 40 European apparel brands and lose track of verbal margin concessions.\nClaire Beaumont (Finance Controller): My concern is two-fold: EUR and GBP currency variance and unverified AI summaries entering finance audit reports.\nElena Morales (AE): We separate raw AI extractions from explicitly approved snapshots so finance sees only verified facts.",
+          "extraction": {
+            "summary": "Established vendor rebate tracking need across 40 brands and finance concerns around EUR/GBP variance and unverified AI summaries.",
+            "needs": [
+              "Track verbal and written rebate concessions across 40 European apparel brands"
+            ],
+            "concerns": [
+              "EUR/GBP currency variance and risk of unverified AI summaries entering finance reports"
+            ],
+            "decisions": [],
+            "facts": [
+              {
+                "category": "need",
+                "summary": "Merchandising needs rebate concession tracking across 40 European apparel brands.",
+                "evidence_quote": "We manage rebate terms across 40 European apparel brands and lose track of verbal margin concessions.",
+                "confidence": 0.96
+              },
+              {
+                "category": "concern",
+                "summary": "Finance Controller flags EUR/GBP variance and forbids unverified AI summaries in finance reports.",
+                "evidence_quote": "My concern is two-fold: EUR and GBP currency variance and unverified AI summaries entering finance audit reports.",
+                "confidence": 0.97
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-harborline-lukas",
+                "name": "Lukas Weber",
+                "role": "Head of Merchandising",
+                "sentiment": "positive",
+                "notes": "Deal champion needing rebate visibility."
+              },
+              {
+                "id": "stk-harborline-claire",
+                "name": "Claire Beaumont",
+                "role": "Finance Controller",
+                "sentiment": "skeptical",
+                "notes": "Requires approval gates and currency accuracy."
+              }
+            ],
+            "attendees": [
+              "Lukas Weber",
+              "Claire Beaumont",
+              "Elena Morales"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-harborline-01",
+                "description": "Walk finance team through explicit fact-approval snapshot workflow",
+                "owner": "Elena Morales",
+                "due_date": "2026-01-15",
+                "status": "completed",
+                "evidence_quote": "We separate raw AI extractions from explicitly approved snapshots so finance sees only verified facts."
+              }
+            ],
+            "next_steps": [
+              "Demonstrate approval workflow and validate EUR/GBP test batch"
+            ],
+            "recommended_stage": "proposal"
+          }
+        },
+        {
+          "id": "mtg-harborline-02",
+          "meeting_date": "2026-01-22T10:00:00Z",
+          "title": "Finance Controls Review: Approval Gate",
+          "approved": true,
+          "approved_by": "Elena Morales",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Claire Beaumont (Finance Controller): Following up on my concern about unverified AI summaries, the explicit approval snapshot model ensures nothing enters briefings unapproved.\nLukas Weber (Head of Merchandising): Let us formalize that decision: every meeting extraction requires Finance Controller approval before appearing in executive briefings.\nClaire Beaumont (Finance Controller): I will validate EUR and GBP rounding rules on our Q4 test batch by January 29.",
+          "extraction": {
+            "summary": "Addressed unverified AI summary concern using explicit approval snapshots; Finance Controller committed to Q4 currency rounding check.",
+            "needs": [
+              "Human-in-the-loop approval gate before executive briefing generation"
+            ],
+            "concerns": [
+              "Pending Q4 EUR/GBP rounding validation"
+            ],
+            "decisions": [
+              "Mandate explicit Finance Controller approval before commitments enter executive briefings"
+            ],
+            "facts": [
+              {
+                "category": "decision",
+                "summary": "Every meeting extraction requires explicit Finance Controller approval before briefing inclusion.",
+                "evidence_quote": "every meeting extraction requires Finance Controller approval before appearing in executive briefings.",
+                "confidence": 0.96
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-harborline-claire-2",
+                "name": "Claire Beaumont",
+                "role": "Finance Controller",
+                "sentiment": "neutral",
+                "notes": "Approval workflow accepted; checking rounding rules."
+              }
+            ],
+            "attendees": [
+              "Lukas Weber",
+              "Claire Beaumont",
+              "Elena Morales"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-harborline-02",
+                "description": "Validate EUR/GBP rounding rules on Q4 test batch",
+                "owner": "Claire Beaumont",
+                "due_date": "2026-01-29",
+                "status": "completed",
+                "evidence_quote": "I will validate EUR and GBP rounding rules on our Q4 test batch by January 29."
+              }
+            ],
+            "next_steps": [
+              "Complete commercial signature once Q4 test batch reconciles"
+            ],
+            "recommended_stage": "negotiation"
+          }
+        },
+        {
+          "id": "mtg-harborline-03",
+          "meeting_date": "2026-02-05T10:00:00Z",
+          "title": "Closed-Won Handoff & Onboarding Acceleration",
+          "approved": true,
+          "approved_by": "Elena Morales",
+          "memory_sync_status": "synced",
+          "raw_transcript": "Claire Beaumont (Finance Controller): The Q4 EUR and GBP test batch reconciled to the cent, resolving our currency variance concern, and our order form is signed.\nLukas Weber (Head of Merchandising): Rather than starting onboarding on March 1, we are pulling the go-live kickoff forward to February 20.\nLukas Weber (Head of Merchandising): Next step, I will deliver the 40-brand catalog feed for production onboarding by February 14.",
+          "extraction": {
+            "summary": "Currency variance concern resolved and deal closed-won; onboarding accelerated from March 1 to February 20.",
+            "needs": [
+              "Production onboarding for 40 European apparel brands"
+            ],
+            "concerns": [],
+            "decisions": [
+              "EUR/GBP currency variance concern resolved after exact Q4 reconciliation",
+              "Contract signed (Closed-Won) with onboarding pulled forward to February 20"
+            ],
+            "facts": [
+              {
+                "category": "resolution",
+                "summary": "Q4 EUR/GBP test batch reconciled to the cent, resolving currency concern and closing the deal.",
+                "evidence_quote": "The Q4 EUR and GBP test batch reconciled to the cent, resolving our currency variance concern, and our order form is signed.",
+                "confidence": 0.98
+              },
+              {
+                "category": "timeline_change",
+                "summary": "Onboarding start date moved earlier from March 1 to February 20.",
+                "evidence_quote": "Rather than starting onboarding on March 1, we are pulling the go-live kickoff forward to February 20.",
+                "confidence": 0.95
+              }
+            ],
+            "stakeholders": [
+              {
+                "id": "stk-harborline-claire-3",
+                "name": "Claire Beaumont",
+                "role": "Finance Controller",
+                "sentiment": "positive",
+                "notes": "Signed off on finance accuracy and order form."
+              }
+            ],
+            "attendees": [
+              "Lukas Weber",
+              "Claire Beaumont",
+              "Elena Morales"
+            ],
+            "commitments": [
+              {
+                "id": "cmt-harborline-03",
+                "description": "Deliver 40-brand catalog feed for production onboarding",
+                "owner": "Lukas Weber",
+                "due_date": "2026-02-14",
+                "status": "open",
+                "evidence_quote": "Next step, I will deliver the 40-brand catalog feed for production onboarding by February 14."
+              }
+            ],
+            "next_steps": [
+              "Ingest 40-brand catalog feed ahead of February 20 onboarding"
+            ],
+            "recommended_stage": "won"
+          }
+        }
+      ]
+    }
+  ],
   "fictional_companies": [
     {
       "name": "Acme Corporation",
@@ -11,24 +1010,54 @@
           "approved_extraction": {
             "summary": "Initial discovery call discussing support infrastructure needs",
             "participants": [
-              {"name": "John Smith", "role": "CTO"},
-              {"name": "Jane Doe", "role": "Enterprise Sales Rep"}
+              {
+                "name": "John Smith",
+                "role": "CTO"
+              },
+              {
+                "name": "Jane Doe",
+                "role": "Enterprise Sales Rep"
+              }
             ],
             "customer_needs": [
-              {"text": "24/7 support coverage", "evidence": "We're having issues with our current vendor's support response time", "status": "confirmed", "confidence": 0.9}
+              {
+                "text": "24/7 support coverage",
+                "evidence": "We're having issues with our current vendor's support response time",
+                "status": "confirmed",
+                "confidence": 0.9
+              }
             ],
             "pain_points": [
-              {"text": "Support response time issues", "evidence": "support response time", "status": "confirmed", "confidence": 0.8}
+              {
+                "text": "Support response time issues",
+                "evidence": "support response time",
+                "status": "confirmed",
+                "confidence": 0.8
+              }
             ],
             "objections": [],
             "requirements": [
-              {"text": "99.9% uptime guarantee", "evidence": "99.9% uptime guarantee", "status": "confirmed"}
+              {
+                "text": "99.9% uptime guarantee",
+                "evidence": "99.9% uptime guarantee",
+                "status": "confirmed"
+              }
             ],
             "commitments": [
-              {"action": "Schedule demo", "owner": "salesperson", "due_date": "2024-01-20", "status": "open", "evidence": "We'll schedule a demo for next week"}
+              {
+                "action": "Schedule demo",
+                "owner": "salesperson",
+                "due_date": "2024-01-20",
+                "status": "open",
+                "evidence": "We'll schedule a demo for next week"
+              }
             ],
             "competitors": [
-              {"text": "Current vendor mentioned", "evidence": "current vendor", "status": "inferred"}
+              {
+                "text": "Current vendor mentioned",
+                "evidence": "current vendor",
+                "status": "inferred"
+              }
             ]
           }
         }
@@ -45,18 +1074,39 @@
           "approved_extraction": {
             "summary": "Pricing discussion and budget confirmation",
             "participants": [
-              {"name": "Sarah Chen", "role": "Procurement Manager"},
-              {"name": "Mark Wilson", "role": "Sales Rep"}
+              {
+                "name": "Sarah Chen",
+                "role": "Procurement Manager"
+              },
+              {
+                "name": "Mark Wilson",
+                "role": "Sales Rep"
+              }
             ],
             "pricing_discussion": [
-              {"text": "Budget: $50K", "evidence": "$50K allocated for Q1", "status": "confirmed"}
+              {
+                "text": "Budget: $50K",
+                "evidence": "$50K allocated for Q1",
+                "status": "confirmed"
+              }
             ],
             "objections": [],
             "competitors": [
-              {"text": "Initech mentioned", "evidence": "Initech", "status": "confirmed", "confidence": 0.9}
+              {
+                "text": "Initech mentioned",
+                "evidence": "Initech",
+                "status": "confirmed",
+                "confidence": 0.9
+              }
             ],
             "commitments": [
-              {"action": "Send proposal", "owner": "salesperson", "due_date": "2024-01-18", "status": "open", "evidence": "We'll email the proposal"}
+              {
+                "action": "Send proposal",
+                "owner": "salesperson",
+                "due_date": "2024-01-18",
+                "status": "open",
+                "evidence": "We'll email the proposal"
+              }
             ]
           }
         }

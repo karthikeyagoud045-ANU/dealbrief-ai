@@ -17,6 +17,7 @@ from services.deals import (
     get_deal as service_get_deal,
     save_meeting as service_save_meeting,
     get_meetings as service_get_meetings,
+    list_deals as service_list_deals,
     get_pending_commitments as service_get_pending_commitments,
     update_meeting_memory_status,
     init_database,
@@ -294,12 +295,6 @@ def get_deal(deal_id: str) -> dict:
 def list_deals() -> list:
     """List all deals"""
     return service_list_deals()
-
-
-def service_list_deals() -> list:
-    """Internal: list deals"""
-    from database.db import list_deals as db_list_deals
-    return db_list_deals()
 
 
 def list_meetings(deal_id: str) -> list:

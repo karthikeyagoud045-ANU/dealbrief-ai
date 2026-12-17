@@ -1,0 +1,47 @@
+{
+  "warning": "CACHED / MOCK FALLBACK DEMO DATA — Use only if live OpenRouter/Hindsight APIs are unavailable. Do not present as live model output.",
+  "deal": {
+    "name": "Acme Systems Platform",
+    "company": "Acme Systems",
+    "stage": "discovery"
+  },
+  "sample_transcript": "Elena Vance (CTO, Acme Systems): Our annual budget ceiling is $60,000, so $75k is too high. We are also evaluating CompetitorX. Technical requirements: SOC 2 Type II compliance and 99.9% uptime SLA. Rep: I will send the SOC 2 Type II report and revised $60k pricing sheet by Friday.",
+  "cached_extraction": {
+    "summary": "Discovery call with Acme Systems covering $60,000 budget ceiling, CompetitorX evaluation, and SOC 2 Type II / 99.9% SLA requirements.",
+    "participants": [
+      {"name": "Elena Vance", "role": "CTO", "company": "Acme Systems"}
+    ],
+    "requirements": [
+      {"text": "SOC 2 Type II compliance and 99.9% uptime SLA", "evidence": "SOC 2 Type II compliance and 99.9% uptime SLA", "status": "confirmed"}
+    ],
+    "objections": [
+      {"text": "$75k tier exceeds $60,000 annual budget ceiling", "evidence": "$75k is too high", "status": "confirmed"}
+    ],
+    "competitors": [
+      {"text": "Evaluating CompetitorX", "evidence": "evaluating CompetitorX", "status": "confirmed"}
+    ],
+    "pricing_discussion": [
+      {"text": "Annual budget ceiling of $60,000", "evidence": "annual budget ceiling is $60,000", "status": "confirmed"}
+    ],
+    "commitments": [
+      {"action": "Send SOC 2 Type II report and revised $60k pricing sheet", "owner": "salesperson", "due_date": "Friday", "status": "open", "evidence": "I will send the SOC 2 Type II report and revised $60k pricing sheet by Friday"}
+    ]
+  },
+  "cached_briefing": {
+    "summary": "[CACHED] Prior discovery call established a $60,000 annual budget ceiling, CompetitorX evaluation, and mandatory SOC 2 Type II + 99.9% SLA.",
+    "evidence": [
+      {
+        "source": "cached-demo-meet-acme-001",
+        "meeting_id": "meet-acme-001",
+        "fact": "[confirmed] $75k tier exceeds $60,000 annual budget ceiling",
+        "evidence": "$75k is too high"
+      },
+      {
+        "source": "cached-demo-meet-acme-001",
+        "meeting_id": "meet-acme-001",
+        "fact": "[confirmed] Evaluating CompetitorX",
+        "evidence": "evaluating CompetitorX"
+      }
+    ]
+  }
+}

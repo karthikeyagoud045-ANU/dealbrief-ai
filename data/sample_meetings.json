@@ -1,0 +1,66 @@
+{
+  "fictional_companies": [
+    {
+      "name": "Acme Corporation",
+      "stage": "prospect",
+      "meetings": [
+        {
+          "meeting_id": "meet-acme-001",
+          "summary": "Initial discovery call discussing support infrastructure needs",
+          "transcript": "John Smith (Acme): We're having issues with our current vendor's support response time. Our customer escalations have increased 40% in the last quarter. Jane Doe (SalesCorp): That's definitely a pain point we can help with. Our enterprise support package includes 24/7 coverage and a dedicated engineer. John: Do you have a SLA guarantee? Jane: 99.9% uptime guarantee with 2-hour response for critical issues.",
+          "approved_extraction": {
+            "summary": "Initial discovery call discussing support infrastructure needs",
+            "participants": [
+              {"name": "John Smith", "role": "CTO"},
+              {"name": "Jane Doe", "role": "Enterprise Sales Rep"}
+            ],
+            "customer_needs": [
+              {"text": "24/7 support coverage", "evidence": "We're having issues with our current vendor's support response time", "status": "confirmed", "confidence": 0.9}
+            ],
+            "pain_points": [
+              {"text": "Support response time issues", "evidence": "support response time", "status": "confirmed", "confidence": 0.8}
+            ],
+            "objections": [],
+            "requirements": [
+              {"text": "99.9% uptime guarantee", "evidence": "99.9% uptime guarantee", "status": "confirmed"}
+            ],
+            "commitments": [
+              {"action": "Schedule demo", "owner": "salesperson", "due_date": "2024-01-20", "status": "open", "evidence": "We'll schedule a demo for next week"}
+            ],
+            "competitors": [
+              {"text": "Current vendor mentioned", "evidence": "current vendor", "status": "inferred"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Globex Corporation",
+      "stage": "proposal",
+      "meetings": [
+        {
+          "meeting_id": "meet-globex-001",
+          "summary": "Pricing discussion and budget confirmation",
+          "transcript": "Sarah Chen (Globex): We have a budget of $50K allocated for Q1. Mark Wilson (SalesCorp): That fits our standard enterprise package. Sarah: We're also considering Initech but they're pushing $75K. Mark: Our value proposition includes cost savings through automation.",
+          "approved_extraction": {
+            "summary": "Pricing discussion and budget confirmation",
+            "participants": [
+              {"name": "Sarah Chen", "role": "Procurement Manager"},
+              {"name": "Mark Wilson", "role": "Sales Rep"}
+            ],
+            "pricing_discussion": [
+              {"text": "Budget: $50K", "evidence": "$50K allocated for Q1", "status": "confirmed"}
+            ],
+            "objections": [],
+            "competitors": [
+              {"text": "Initech mentioned", "evidence": "Initech", "status": "confirmed", "confidence": 0.9}
+            ],
+            "commitments": [
+              {"action": "Send proposal", "owner": "salesperson", "due_date": "2024-01-18", "status": "open", "evidence": "We'll email the proposal"}
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

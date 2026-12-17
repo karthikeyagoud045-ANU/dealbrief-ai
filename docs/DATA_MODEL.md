@@ -14,7 +14,7 @@ SQLite is the **system of record** for deals, meetings, approved fact snapshots,
    - `meetings.approved_json` remains `NULL` and `meetings.approval_status` remains `'pending'` until an explicit approval is recorded (`approved=True` or `approve_meeting(...)`).
    - Commitments and stakeholders extracted from unapproved meetings carry `is_confirmed = 0`.
    - Downstream read helpers (`list_confirmed_facts`, `get_confirmed_deal_facts`, `list_open_commitments(..., confirmed_only=True)`) never expose unapproved facts as confirmed.
-   - `Fact.status` (`confirmed`, `inferred`, `unknown`) never silently upgrades inferred facts to confirmed without explicit human approval.
+   - `Fact.status` (`confirmed`, `inferred`, `unconfirmed`, `contradicted`, `unknown`) never silently upgrades uncertain facts to confirmed without explicit human approval.
 3. **Immutable / Auditable Approvals**: Every approval or rejection appends a snapshot record to `approval_audit_log` while preserving the original `extracted_json` and `raw_transcript`.
 4. **Resilient Memory Sync**: `meetings.memory_sync_status` tracks `'pending' | 'synced' | 'failed'` independently of local persistence.
 5. **Zero Secrets & Minimal Synthetic PII**: API keys and provider credentials are never stored in SQLite. Synthetic demo data uses fictional names and roles only.
@@ -27,7 +27,7 @@ SQLite is the **system of record** for deals, meetings, approved fact snapshots,
 - `DealStage`: `lead`, `discovery`, `proposal`, `negotiation`, `won`, `lost`
 - `ApprovalStatus`: `pending`, `approved`, `rejected`
 - `MemorySyncStatus`: `pending`, `synced`, `failed`
-- `FactStatus`: `confirmed`, `inferred`, `unknown`
+- `FactStatus`: `confirmed`, `inferred`, `unconfirmed`, `contradicted`, `unknown`
 - `CommitmentStatus`: `open`, `completed`, `done`, `cancelled`, `unknown`
 - `StakeholderSentiment`: `positive`, `neutral`, `skeptical`, `blocker`, `unknown`
 
@@ -42,10 +42,10 @@ SQLite is the **system of record** for deals, meetings, approved fact snapshots,
   - `currency: str | None` (3-letter ISO 4217 uppercase code, e.g. `USD`, `EUR`)
   - `hindsight_bank_id: str` (internal field, auto-assigned `deal-<id>` if omitted)
   - `created_at: datetime`, `updated_at: datetime` (UTC)
-- `Participant` / `Stakeholder`: `name`, `role`, `sentiment`, `notes`
+- `Participant` / `Stakeholder`: `name`, `role`, optional organization/company, sentiment, notes, status, evidence
 - `Fact`: `text`, `evidence`, `status` (`confirmed | inferred | unknown`), `confidence`, `category`
 - `ExtractedFact`: `category`, `summary`, `evidence_quote`, `status`, `confidence`
-- `ExtractedCommitment`: `description` (alias `action`), `owner`, `due_date`, `status`, `evidence_quote` (alias `evidence`)
+- `ExtractedCommitment`: `description` (alias `action`), `owner` / `owner_name`, `due_date` (`date | str | None`), `status`, `evidence_quote` (alias `evidence`)
 - `MeetingExtraction`: supports both `INTEGRATION_CONTRACTS.md` fields (`participants`, `customer_needs`, `pain_points`, `requirements`, `objections`, `competitors`, `pricing_discussion`, `decisions`, `commitments`, `follow_up_actions`, `unknowns`) and Master Prompt 05 fields (`needs`, `concerns`, `facts`, `stakeholders`, `attendees`, `next_steps`, `recommended_stage`)
 - `ApprovedFactSnapshot`: `snapshot_version`, `approved_at`, `approved_by`, `extraction`, `confirmed_facts`
 - `Meeting` (alias `MeetingRecord`): `id`, `deal_id`, `meeting_date`, `title`, `attendees`, `raw_transcript`, `extracted_json`, `approved_json`, `approval_status`, `memory_sync_status` (property `memory_status`), `memory_sync_error`, `created_at`, `updated_at`
@@ -99,6 +99,8 @@ deals (1) ──< (N) meetings (1) ──< (N) commitments
 - `init_db(db_path=None)` resolves `DEALBRIEF_DB_PATH` (default: `data/dealbrief.db`), ensures parent directories exist, opens a transactional connection with `PRAGMA foreign_keys = ON`, and creates `schema_migrations`.
 - Migrations in `MIGRATIONS` (`001_initial_core_schema`, `002_p1_stakeholders_and_briefing_history`) run inside a transaction only if their integer version is absent from `schema_migrations`.
 - Re-running `init_db()` is completely idempotent and safe in startup hooks.
+- When the original UI schema is detected, its tables are preserved as `legacy_*` tables and deals, meetings, commitments, and briefings are copied into the normalized schema once. Free-form legacy due dates remain text, and old positional UI service calls continue through adapters in `services/deals.py`.
+- The shared `FactStatus` also accepts `unconfirmed` and `contradicted` from the OpenRouter adapter; neither status is promoted to `confirmed` during persistence.
 
 ---
 

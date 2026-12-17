@@ -19,10 +19,15 @@ class CompatModel(BaseModel):
             "action": "description",
             "evidence": "evidence_quote",
             "transcript": "raw_transcript",
+            "meeting_id": "id",
         }
-        attribute = aliases.get(key, key)
         if key == "meeting_id" and isinstance(self, Meeting):
             return self.meeting_id
+        if key == "meeting_id" and hasattr(self, "meeting_id"):
+            return getattr(self, "meeting_id")
+        attribute = key
+        if not hasattr(self, key) and hasattr(self, aliases.get(key, key)):
+            attribute = aliases[key]
         if key == "approved_extraction" and isinstance(self, Meeting):
             extraction = (
                 self.approved_json.extraction
@@ -103,6 +108,8 @@ class FactStatus(str, Enum):
 
     CONFIRMED = "confirmed"
     INFERRED = "inferred"
+    UNCONFIRMED = "unconfirmed"
+    CONTRADICTED = "contradicted"
     UNKNOWN = "unknown"
 
 
@@ -135,8 +142,11 @@ class Stakeholder(CompatModel):
     name: str
     role: str = "unknown"
     company: str | None = None
+    organization: str | None = None
     sentiment: StakeholderSentiment = StakeholderSentiment.UNKNOWN
     notes: str | None = None
+    status: FactStatus = FactStatus.CONFIRMED
+    evidence: str = ""
 
     @field_validator("name", "role")
     @classmethod
@@ -158,6 +168,7 @@ class Fact(CompatModel):
     status: FactStatus = FactStatus.INFERRED
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     category: str = "general"
+    source: str | None = None
 
     @field_validator("text", "evidence", "category")
     @classmethod
@@ -204,8 +215,10 @@ class ExtractedCommitment(CompatModel):
     id: str | None = None
     description: str = Field(default="", alias="action")
     owner: str = "unknown"
+    owner_name: str | None = None
     due_date: date | str | None = None
     status: CommitmentStatus = CommitmentStatus.OPEN
+    certainty: FactStatus = FactStatus.CONFIRMED
     evidence_quote: str = Field(default="", alias="evidence")
 
     @model_validator(mode="before")
@@ -243,6 +256,7 @@ class MeetingExtraction(CompatModel):
     model_config = ConfigDict(extra="forbid")
 
     summary: str = ""
+    company_context: list[Fact] = Field(default_factory=list)
     participants: list[Participant] = Field(default_factory=list)
     customer_needs: list[Fact] = Field(default_factory=list)
     pain_points: list[Fact] = Field(default_factory=list)
@@ -297,6 +311,7 @@ class MeetingExtraction(CompatModel):
         """Collect all structured facts across Master Prompt 05 and contract categories."""
         collected: list[ExtractedFact] = list(self.facts)
         category_lists: list[tuple[str, list[Fact]]] = [
+            ("company_context", self.company_context),
             ("customer_need", self.customer_needs),
             ("pain_point", self.pain_points),
             ("requirement", self.requirements),

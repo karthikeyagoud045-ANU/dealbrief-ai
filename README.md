@@ -33,6 +33,8 @@ Names above are display names from the supplied team screenshot. GitHub invitati
 
 Use Python 3.11+, Streamlit, OpenRouter's OpenAI-compatible API, `hindsight-client`, Pydantic, SQLite and pytest. Keep the MVP as one Streamlit app plus a service layer; introduce FastAPI/PostgreSQL only after the working memory loop is demonstrated or if the event requires a separate API.
 
+The normalized SQLite data layer migrates databases created by the original UI schema on startup and keeps compatibility adapters for its positional deal/meeting APIs. The seeded `data/sample_meetings.json` contains both the normalized `deals` collection and the original UI's `fictional_companies` fixture.
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -105,6 +107,8 @@ streamlit run app.py
 - `docs/INTEGRATION_STATUS.md` - Component completion status
 - `docs/MEMORY_DESIGN.md` - Hindsight SDK integration details
 - `models/schemas.py` - Pydantic validation models
+- `docs/DATA_MODEL.md` - normalized persistence and legacy migration details
+- `docs/LLM_DESIGN.md` - OpenRouter adapter configuration, safety, and validation
 
 ## Tests
 

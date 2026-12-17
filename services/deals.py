@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from database import db as _database
 from database.db import get_connection
+from pydantic import BaseModel
 from models.schemas import (
     ApprovalStatus,
     ApprovedFactSnapshot,
@@ -325,7 +326,7 @@ def _insert_commitments_for_meeting(
                 deal_id,
                 meeting_id,
                 item.description,
-                item.owner,
+                item.owner_name or item.owner,
                 due_iso,
                 item.status.value,
                 item.evidence_quote,
@@ -1112,6 +1113,8 @@ def save_meeting(
             approved = legacy_extraction
     if transcript is None or extraction is None:
         raise TypeError("transcript and extraction are required")
+    if isinstance(extraction, BaseModel):
+        extraction = extraction.model_dump()
 
     return _save_meeting(
         deal_id,

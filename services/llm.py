@@ -3,6 +3,30 @@ import os
 import time
 from typing import Optional, Dict, Any
 
+from services.llm_openrouter import (
+    DEFAULT_OPENROUTER_BASE_URL,
+    DEFAULT_OPENROUTER_MODEL,
+    Deal,
+    FollowupDraft,
+    LLMAuthenticationError,
+    LLMConfig,
+    LLMConfigurationError,
+    LLMEmptyResponseError,
+    LLMProviderError,
+    LLMRateLimitError,
+    LLMService,
+    LLMTimeoutError,
+    LLMValidationError,
+    Meeting,
+    MeetingBrief,
+    MeetingExtraction,
+    MemoryEvidence,
+    OpenRouterClient,
+    extract_meeting as _openrouter_extract_meeting,
+    generate_brief as _openrouter_generate_brief,
+    generate_followup_draft,
+)
+
 # Configure OpenRouter client
 _openai_client = None
 
@@ -27,6 +51,9 @@ def _get_client():
         except ImportError:
             raise
     return _openai_client
+
+
+_ORIGINAL_GET_CLIENT = _get_client
 
 
 def get_model_config() -> dict:
@@ -217,3 +244,51 @@ class RateLimitError(Exception):
 class TimeoutError(Exception):
     """Raised when request times out"""
     pass
+
+
+_legacy_extract_meeting = extract_meeting
+_legacy_generate_brief = generate_brief
+extract_meeting_openrouter = _openrouter_extract_meeting
+generate_brief_openrouter = _openrouter_generate_brief
+
+
+def extract_meeting(transcript, deal_context=None, *, service=None):
+    """Keep the original dict API while exposing the typed provider service."""
+    if service is not None or _get_client is _ORIGINAL_GET_CLIENT:
+        return _openrouter_extract_meeting(
+            transcript,
+            deal_context,
+            service=service,
+        )
+    return _legacy_extract_meeting(transcript, deal_context or {})
+
+
+def generate_brief(
+    deal,
+    memories_or_context=None,
+    meetings_or_memories=None,
+    pending_commitments=None,
+    *,
+    memories=None,
+    meetings=None,
+    current_context=None,
+    service=None,
+):
+    """Keep the original briefing API and route injected services to the typed API."""
+    if service is not None or _get_client is _ORIGINAL_GET_CLIENT:
+        return _openrouter_generate_brief(
+            deal,
+            memories_or_context,
+            meetings_or_memories,
+            pending_commitments,
+            memories=memories,
+            meetings=meetings,
+            current_context=current_context,
+            service=service,
+        )
+    return _legacy_generate_brief(
+        deal,
+        current_context if current_context is not None else memories_or_context,
+        memories if memories is not None else meetings_or_memories,
+        pending_commitments,
+    )

@@ -55,6 +55,7 @@ from services.deals import (
     update_deal,
     update_memory_sync_status,
 )
+from services.llm import MeetingExtraction as OpenRouterMeetingExtraction
 
 
 @pytest.fixture()
@@ -656,3 +657,49 @@ def test_init_db_migrates_legacy_ui_data(tmp_path: Path) -> None:
 
     init_db(db_path)
     assert len(list_deals(db_path=db_path)) == 1
+
+
+def test_openrouter_extraction_persists_through_data_service(db_file: Path) -> None:
+    deal = create_deal(
+        DealCreate(company_name="Northstar Logistics", deal_name="Dispatch AI"),
+        db_path=db_file,
+    )
+    extraction = OpenRouterMeetingExtraction(
+        summary="Discovery call about dispatch automation.",
+        participants=[
+            {"name": "Maya Lin", "role": "VP Operations", "organization": "Northstar"}
+        ],
+        customer_needs=[
+            {
+                "text": "Automate morning dispatch summaries",
+                "evidence": "We need summaries before the 7 AM handoff.",
+                "status": "unconfirmed",
+            }
+        ],
+        commitments=[
+            {
+                "action": "Send the security overview",
+                "owner": "Jordan Patel",
+                "due_date": "next Friday",
+                "status": "open",
+                "evidence": "I will send the security overview.",
+            }
+        ],
+    )
+
+    saved = save_meeting(
+        deal_id=deal.id,
+        transcript="Maya Lin: We need summaries before the 7 AM handoff.",
+        extraction=extraction,
+        approved=True,
+        meeting_id="mtg-openrouter-1",
+        db_path=db_file,
+    )
+
+    assert saved.approved_json is not None
+    assert saved.approved_json.extraction.customer_needs[0].status == FactStatus.UNCONFIRMED
+    assert saved.approved_json.extraction.participants[0].organization == "Northstar"
+    commitments = list_open_commitments(deal.id, db_path=db_file)
+    assert len(commitments) == 1
+    assert commitments[0].owner == "Jordan Patel"
+    assert commitments[0].due_date == "next Friday"

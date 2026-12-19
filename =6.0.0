@@ -1,0 +1,9 @@
+Collecting bleach
+  Downloading bleach-6.4.0-py3-none-any.whl.metadata (32 kB)
+Collecting webencodings (from bleach)
+  Downloading webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+Downloading bleach-6.4.0-py3-none-any.whl (165 kB)
+Downloading webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+Installing collected packages: webencodings, bleach
+
+Successfully installed bleach-6.4.0 webencodings-0.6.1

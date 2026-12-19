@@ -18,11 +18,19 @@ def _setup_temp_db(tmp_path):
     database_db.DB_PATH = temp_db
     deals.init_database()
 
+def _authenticate_test(at: AppTest) -> None:
+    """Set up authenticated session state for testing."""
+    at.session_state["authenticated"] = True
+    at.session_state["auth_user"] = "admin"
+    at.session_state["auth_pass"] = "changeme"
+
 
 def test_no_deal_empty_state(tmp_path):
     """Verify Overview renders product title, value prop, and empty state when no deals exist."""
     _setup_temp_db(tmp_path)
     at = AppTest.from_file(APP_PATH).run()
+    _authenticate_test(at)
+    at.run()
     assert not at.exception
     assert any("DealBrief AI" in t.value for t in at.title)
     assert any("No deals created yet" in info.value for info in at.info)
@@ -32,6 +40,8 @@ def test_create_deal_and_no_meetings_workspace(tmp_path):
     """Verify creating a deal transitions to Deal Workspace with no-meetings empty state."""
     _setup_temp_db(tmp_path)
     at = AppTest.from_file(APP_PATH).run()
+    _authenticate_test(at)
+    at.run()
 
     # Open Create Deal form on Overview
     at.button(key="overview_create_btn").click().run()
@@ -50,6 +60,8 @@ def test_extraction_failure_shows_safe_error(tmp_path):
     deal = deals.create_deal("Acme Renewal", "Acme Corp", "discovery")
 
     at = AppTest.from_file(APP_PATH).run()
+    _authenticate_test(at)
+    at.run()  # Let sidebar render first
     at.radio(key="nav_page").set_value("Meetings").run()
 
     with patch("ui.views.analyze_meeting") as mock_analyze:
@@ -94,6 +106,8 @@ def test_approval_required_before_retain_and_memory_failure_recovery(tmp_path):
     }
 
     at = AppTest.from_file(APP_PATH).run()
+    _authenticate_test(at)
+    at.run()
     at.radio(key="nav_page").set_value("Meetings").run()
 
     with patch("ui.views.analyze_meeting") as mock_analyze, patch("ui.views.approve_and_save_meeting") as mock_approve:
@@ -126,6 +140,8 @@ def test_prepare_brief_empty_memory_and_followup_draft(tmp_path):
     deal = deals.create_deal("Acme Renewal", "Acme Corp", "proposal")
 
     at = AppTest.from_file(APP_PATH).run()
+    _authenticate_test(at)
+    at.run()
     at.radio(key="nav_page").set_value("Prepare Brief").run()
 
     with patch("ui.views.prepare_brief") as mock_brief:

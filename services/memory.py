@@ -10,7 +10,7 @@ import json
 import logging
 import time
 from typing import Optional, Dict, Any, List
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configure logging (never log API keys or full transcripts)
 logger = logging.getLogger(__name__)
@@ -153,7 +153,7 @@ def retain_approved_meeting(deal_id: str, meeting_id: str, approved_extraction: 
             metadata={
                 "deal_id": deal_id,
                 "meeting_id": meeting_id,
-                "retained_at": datetime.utcnow().isoformat()
+                "retained_at": datetime.now(timezone.utc).isoformat()
             },
             operation_id=operation_id
         )
@@ -236,7 +236,7 @@ def recall_deal(deal_id: str, query: str, max_tokens: Optional[int] = None) -> L
 
     except Exception as e:
         logger.error(f"Failed to recall for deal {deal_id}: {e}")
-        return []
+        raise
 
 
 # Internal helper functions for content building and normalization

@@ -19,7 +19,7 @@ from typing import Any, Callable, Literal, Mapping, TypeVar
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
-from models.schemas import CompatModel
+from models.schemas import utc_now, normalize_utc_datetime
 
 logger = logging.getLogger("services.llm")
 
@@ -227,7 +227,7 @@ def _normalize_status(value: Any, *, default: FactStatus = "unconfirmed") -> Fac
     )
 
 
-class Fact(CompatModel):
+class Fact(BaseModel):
     """A single grounded claim extracted from a transcript or context."""
 
     model_config = ConfigDict(extra="ignore")
@@ -256,7 +256,7 @@ class Fact(CompatModel):
         return "" if value is None else str(value).strip()
 
 
-class Participant(CompatModel):
+class Participant(BaseModel):
     """Meeting attendee with optional role and transcript evidence."""
 
     model_config = ConfigDict(extra="ignore")
@@ -285,7 +285,7 @@ class Participant(CompatModel):
         return "" if value is None else str(value).strip()
 
 
-class Commitment(CompatModel):
+class Commitment(BaseModel):
     """Action item or promise extracted from a meeting or retrieved from SQLite."""
 
     model_config = ConfigDict(extra="ignore")
@@ -357,7 +357,7 @@ class Commitment(CompatModel):
         return "" if value is None else str(value).strip()
 
 
-class MeetingExtraction(CompatModel):
+class MeetingExtraction(BaseModel):
     """Structured meeting intelligence extracted from a transcript."""
 
     model_config = ConfigDict(extra="ignore")
@@ -377,7 +377,7 @@ class MeetingExtraction(CompatModel):
     unknowns: list[str] = Field(default_factory=list)
 
 
-class EvidenceReference(CompatModel):
+class EvidenceReference(BaseModel):
     """Citation pointing back to a specific memory, meeting, deal, or commitment."""
 
     model_config = ConfigDict(extra="ignore")
@@ -388,7 +388,7 @@ class EvidenceReference(CompatModel):
     timestamp: str | None = None
 
 
-class GroundedClaim(CompatModel):
+class GroundedClaim(BaseModel):
     """Briefing statement traced to retrieved evidence or meeting records."""
 
     model_config = ConfigDict(extra="ignore")
@@ -404,7 +404,7 @@ class GroundedClaim(CompatModel):
         return _normalize_status(value, default="confirmed")
 
 
-class MemoryConflict(CompatModel):
+class MemoryConflict(BaseModel):
     """Represents conflicting statements across retrieved memories or meetings."""
 
     model_config = ConfigDict(extra="ignore")
@@ -417,7 +417,7 @@ class MemoryConflict(CompatModel):
     note: str = ""
 
 
-class RecommendationItem(CompatModel):
+class RecommendationItem(BaseModel):
     """Strategy suggestion explicitly labeled as a recommendation rather than a fact."""
 
     model_config = ConfigDict(extra="ignore")
@@ -427,7 +427,7 @@ class RecommendationItem(CompatModel):
     label: Literal["recommendation"] = "recommendation"
 
 
-class MeetingBrief(CompatModel):
+class MeetingBrief(BaseModel):
     """Evidence-grounded pre-meeting briefing."""
 
     model_config = ConfigDict(extra="ignore")
@@ -483,7 +483,7 @@ class MeetingBrief(CompatModel):
         )
 
 
-class FollowupDraft(CompatModel):
+class FollowupDraft(BaseModel):
     """Draft-only follow-up email grounded in verified meeting facts."""
 
     model_config = ConfigDict(extra="ignore")
@@ -500,7 +500,7 @@ class FollowupDraft(CompatModel):
         return f"Subject: {self.subject}\n\n{self.body}"
 
 
-class Deal(CompatModel):
+class Deal(BaseModel):
     """Flexible deal context model compatible with dict or shared schema inputs."""
 
     model_config = ConfigDict(extra="allow")
@@ -513,7 +513,7 @@ class Deal(CompatModel):
     summary: str | None = None
 
 
-class MemoryEvidence(CompatModel):
+class MemoryEvidence(BaseModel):
     """Flexible Hindsight memory evidence model compatible with dict or shared schema inputs."""
 
     model_config = ConfigDict(extra="allow")
@@ -531,7 +531,7 @@ class MemoryEvidence(CompatModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
-class Meeting(CompatModel):
+class Meeting(BaseModel):
     """Flexible meeting record model compatible with dict or shared schema inputs."""
 
     model_config = ConfigDict(extra="allow")

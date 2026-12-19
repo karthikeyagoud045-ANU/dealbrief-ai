@@ -181,7 +181,7 @@ class TestApproveAndSaveMeeting:
             "unknowns": []
         }
 
-        with patch("services.memory.retain_approved_meeting") as mock_retain:
+        with patch("services.workflow.retain_approved_meeting") as mock_retain:
             mock_retain.return_value = {"success": True}
 
             # First save
@@ -198,8 +198,9 @@ class TestApproveAndSaveMeeting:
             meetings = deals.get_meetings(deal["id"])
             assert len(meetings) == 1
 
-            # Second result should indicate already exists
+            # Second result should indicate already exists (idempotent)
             assert result2["status"] == "success"
+            assert result2["memory_status"] == "already_synced"
 
 
 class TestPrepareBrief:
@@ -270,7 +271,7 @@ class TestIntegration:
         """
 
         # 3. Extract facts
-        with patch("services.workflow.extract_meeting") as mock_extract:
+        with patch("services.llm._openrouter_extract_meeting") as mock_extract:
             mock_extract.return_value = {
                 "summary": "Support issue discussion + demo request",
                 "participants": [
@@ -315,7 +316,7 @@ class TestIntegration:
                 }
             ]
 
-            with patch("services.workflow.generate_brief") as mock_brief:
+            with patch("services.llm._openrouter_generate_brief") as mock_brief:
                 mock_brief.return_value = {
                     "summary": "Briefing for next meeting",
                     "key_points": [],

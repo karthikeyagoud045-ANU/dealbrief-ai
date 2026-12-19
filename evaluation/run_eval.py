@@ -28,12 +28,17 @@ class EvalMemoryStore:
         bank_id = memory._derive_bank_id(deal_id)
         entries = self.banks.setdefault(bank_id, [])
 
+        # Extract original meeting_id from composite format (deal_id_meeting_id)
+        original_meeting_id = meeting_id
+        if meeting_id.startswith(deal_id + "_"):
+            original_meeting_id = meeting_id[len(deal_id) + 1:]
+
         for person in approved_extraction.get("participants", []):
             entries.append(
                 {
-                    "source": f"meeting-{meeting_id}",
+                    "source": f"meeting-{original_meeting_id}",
                     "fact": f"Stakeholder: {person.get('name')} ({person.get('role') or 'Unknown'})",
-                    "meeting_id": meeting_id,
+                    "meeting_id": original_meeting_id,
                     "evidence": "",
                     "timestamp": "2026-12-17T10:00:00Z",
                 }
@@ -43,9 +48,9 @@ class EvalMemoryStore:
             for fact in approved_extraction.get(cat, []):
                 entries.append(
                     {
-                        "source": f"meeting-{meeting_id}",
+                        "source": f"meeting-{original_meeting_id}",
                         "fact": f"[{fact.get('status', 'unknown')}] {fact.get('text', '')}",
-                        "meeting_id": meeting_id,
+                        "meeting_id": original_meeting_id,
                         "evidence": fact.get("evidence", ""),
                         "timestamp": "2026-12-17T10:00:00Z",
                     }
@@ -54,15 +59,15 @@ class EvalMemoryStore:
         for com in approved_extraction.get("commitments", []):
             entries.append(
                 {
-                    "source": f"meeting-{meeting_id}",
+                    "source": f"meeting-{original_meeting_id}",
                     "fact": f"Commitment ({com.get('owner')}, {com.get('status')}): {com.get('action')} due {com.get('due_date', 'TBD')}",
-                    "meeting_id": meeting_id,
+                    "meeting_id": original_meeting_id,
                     "evidence": com.get("evidence", ""),
                     "timestamp": "2026-12-17T10:00:00Z",
                 }
             )
 
-        return {"success": True, "bank_id": bank_id, "operation_id": f"eval-{meeting_id}"}
+        return {"success": True, "bank_id": bank_id, "operation_id": f"eval-{original_meeting_id}"}
 
     def recall(self, deal_id: str, query: str, max_tokens: int = 1200) -> list[dict]:
         bank_id = memory._derive_bank_id(deal_id)

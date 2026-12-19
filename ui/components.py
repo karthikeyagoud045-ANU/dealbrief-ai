@@ -1,6 +1,7 @@
 """Reusable Streamlit UI components for DealBrief AI."""
 from typing import Any, Optional
 import streamlit as st
+import bleach
 
 from ui.helpers import (
     COMMITMENT_OWNER_OPTIONS,
@@ -14,19 +15,31 @@ from ui.helpers import (
 from ui.styles import render_status_pill
 
 
+ALLOWED_TAGS = ['b', 'i', 'u', 'em', 'strong', 'p', 'br', 'span', 'div', 'code', 'pre']
+ALLOWED_ATTRIBUTES = {'span': ['class'], 'div': ['class', 'style'], 'code': ['class']}
+
+
+def sanitize_html(text: str) -> str:
+    """Sanitize user-controlled HTML for safe rendering."""
+    return bleach.clean(text, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRIBUTES, strip=True)
+
+
 def render_deal_context_banner(deal: dict[str, Any], metrics: dict[str, Any]) -> None:
     """Render a clear selected-deal context banner at the top of workspace views."""
-    stage = (deal.get("stage") or "prospect").replace("_", " ").title()
+    stage = sanitize_html((deal.get("stage") or "prospect").replace("_", " ").title())
+    name = sanitize_html(deal.get('name', 'Untitled Deal'))
+    company = sanitize_html(deal.get('company', 'Unknown'))
+    last_meeting = sanitize_html(metrics.get('last_meeting_date', 'No meetings yet'))
     st.markdown(
         f"""
         <div class="deal-banner">
-            <h2>{deal.get('name', 'Untitled Deal')}</h2>
+            <h2>{name}</h2>
             <p>
-                <strong>Company:</strong> {deal.get('company', 'Unknown')} &nbsp;·&nbsp;
+                <strong>Company:</strong> {company} &nbsp;·&nbsp;
                 <strong>Stage:</strong> {stage} &nbsp;·&nbsp;
                 <strong>Meetings:</strong> {metrics.get('meeting_count', 0)} &nbsp;·&nbsp;
                 <strong>Open Commitments:</strong> {metrics.get('open_commitments_count', 0)} &nbsp;·&nbsp;
-                <strong>Last Meeting:</strong> {metrics.get('last_meeting_date', 'No meetings yet')}
+                <strong>Last Meeting:</strong> {last_meeting}
             </p>
         </div>
         """,
@@ -38,11 +51,11 @@ def render_fact_card(fact: dict[str, Any], label: Optional[str] = None) -> None:
     """Display a single fact with status badge, text, evidence, and confidence."""
     status = normalize_fact_status(fact.get("status"))
     pill_html = render_status_pill(status)
-    text = fact.get("text", "").strip()
-    evidence = (fact.get("evidence") or "").strip()
+    text = sanitize_html(fact.get("text", "").strip())
+    evidence = sanitize_html((fact.get("evidence") or "").strip())
     confidence = fact.get("confidence")
 
-    header_prefix = f"<strong>{label}:</strong> " if label else ""
+    header_prefix = f"<strong>{sanitize_html(label)}:</strong> " if label else ""
     conf_html = (
         f" <span style='color:#64748b;font-size:0.8rem;'>({confidence:.0%} confidence)</span>"
         if isinstance(confidence, (int, float))

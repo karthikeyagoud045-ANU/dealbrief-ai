@@ -9,47 +9,6 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
-class CompatModel(BaseModel):
-    """Provide mapping access for the original UI while retaining typed models."""
-
-    def __getitem__(self, key: str):
-        aliases = {
-            "name": "deal_name",
-            "company": "company_name",
-            "action": "description",
-            "evidence": "evidence_quote",
-            "transcript": "raw_transcript",
-            "meeting_id": "id",
-        }
-        if key == "meeting_id" and isinstance(self, Meeting):
-            return self.meeting_id
-        if key == "meeting_id" and hasattr(self, "meeting_id"):
-            return getattr(self, "meeting_id")
-        attribute = key
-        if not hasattr(self, key) and hasattr(self, aliases.get(key, key)):
-            attribute = aliases[key]
-        if key == "approved_extraction" and isinstance(self, Meeting):
-            extraction = (
-                self.approved_json.extraction
-                if self.approved_json is not None
-                else self.extracted_json
-            )
-            return extraction.model_dump()
-        if key == "memory_status" and isinstance(self, Meeting):
-            return self.memory_sync_status
-        if key == "stage" and isinstance(self, Deal):
-            return "prospect" if self.stage == DealStage.LEAD else self.stage
-        if not hasattr(self, attribute):
-            raise KeyError(key)
-        return getattr(self, attribute)
-
-    def get(self, key: str, default=None):
-        try:
-            return self[key]
-        except KeyError:
-            return default
-
-
 def utc_now() -> datetime:
     """Return the current timezone-aware UTC timestamp."""
     return datetime.now(timezone.utc)
@@ -133,7 +92,7 @@ class StakeholderSentiment(str, Enum):
     UNKNOWN = "unknown"
 
 
-class Stakeholder(CompatModel):
+class Stakeholder(BaseModel):
     """Stakeholder or meeting participant (no personal contact PII)."""
 
     model_config = ConfigDict(extra="forbid")
@@ -158,7 +117,7 @@ class Stakeholder(CompatModel):
 Participant = Stakeholder
 
 
-class Fact(CompatModel):
+class Fact(BaseModel):
     """Shared contract Fact carrying text, evidence quote, status, and optional confidence."""
 
     model_config = ConfigDict(extra="forbid")
@@ -176,7 +135,7 @@ class Fact(CompatModel):
         return _strip_non_empty(value, info.field_name)
 
 
-class ExtractedFact(CompatModel):
+class ExtractedFact(BaseModel):
     """Structured fact extracted from a meeting transcript with verbatim evidence quote."""
 
     model_config = ConfigDict(extra="forbid")
@@ -203,7 +162,7 @@ class ExtractedFact(CompatModel):
         )
 
 
-class ExtractedCommitment(CompatModel):
+class ExtractedCommitment(BaseModel):
     """Commitment or action item produced by LLM extraction.
 
     Accepts both Master Prompt 05 (`description`, `evidence_quote`) and
@@ -247,7 +206,7 @@ class ExtractedCommitment(CompatModel):
         return self.evidence_quote
 
 
-class MeetingExtraction(CompatModel):
+class MeetingExtraction(BaseModel):
     """Structured extraction output produced from a meeting transcript.
 
     Supports both Master Prompt 05 fields and INTEGRATION_CONTRACTS fields.
@@ -344,7 +303,7 @@ class MeetingExtraction(CompatModel):
         return collected
 
 
-class ApprovedFactSnapshot(CompatModel):
+class ApprovedFactSnapshot(BaseModel):
     """Auditable snapshot created only when a user explicitly approves extraction."""
 
     model_config = ConfigDict(extra="forbid")
@@ -361,7 +320,7 @@ class ApprovedFactSnapshot(CompatModel):
         return normalize_utc_datetime(value)
 
 
-class DealCreate(CompatModel):
+class DealCreate(BaseModel):
     """Input payload for creating a new deal."""
 
     model_config = ConfigDict(extra="forbid")
@@ -413,7 +372,7 @@ class DealCreate(CompatModel):
         return cleaned
 
 
-class DealUpdate(CompatModel):
+class DealUpdate(BaseModel):
     """Partial update payload for an existing deal."""
 
     model_config = ConfigDict(extra="forbid")
@@ -443,7 +402,7 @@ class DealUpdate(CompatModel):
         return cleaned
 
 
-class Deal(CompatModel):
+class Deal(BaseModel):
     """Persisted Deal record."""
 
     model_config = ConfigDict(extra="forbid")
@@ -465,7 +424,7 @@ class Deal(CompatModel):
         return normalize_utc_datetime(value)
 
 
-class Meeting(CompatModel):
+class Meeting(BaseModel):
     """Persisted Meeting record with separated raw vs. approved extraction."""
 
     model_config = ConfigDict(extra="forbid")
@@ -519,7 +478,7 @@ class Meeting(CompatModel):
 MeetingRecord = Meeting
 
 
-class Commitment(CompatModel):
+class Commitment(BaseModel):
     """Persisted action item / commitment tied to a deal and meeting."""
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
@@ -562,7 +521,7 @@ class Commitment(CompatModel):
         return self.evidence_quote
 
 
-class MeetingBrief(CompatModel):
+class MeetingBrief(BaseModel):
     """Structured next-meeting briefing payload per INTEGRATION_CONTRACTS.md."""
 
     model_config = ConfigDict(extra="forbid")
@@ -592,7 +551,7 @@ class MeetingBrief(CompatModel):
         return normalize_utc_datetime(value)
 
 
-class BriefingRecord(CompatModel):
+class BriefingRecord(BaseModel):
     """Persisted executive briefing history entry."""
 
     model_config = ConfigDict(extra="forbid")
@@ -615,7 +574,7 @@ class BriefingRecord(CompatModel):
         return normalize_utc_datetime(value)
 
 
-class ConfirmedDealFacts(CompatModel):
+class ConfirmedDealFacts(BaseModel):
     """Confirmed-only read model for downstream briefing and Hindsight sync."""
 
     model_config = ConfigDict(extra="forbid")
@@ -626,6 +585,24 @@ class ConfirmedDealFacts(CompatModel):
     confirmed_facts: list[ExtractedFact] = Field(default_factory=list)
     confirmed_commitments: list[Commitment] = Field(default_factory=list)
     stakeholders: list[Stakeholder] = Field(default_factory=list)
+
+
+class MemoryEvidence(BaseModel):
+    """Normalized Hindsight evidence model."""
+
+    source: str
+    fact: str
+    meeting_id: str
+    evidence: str
+    timestamp: str | None = None
+
+
+def generate_id() -> str:
+    return str(uuid4())
+
+
+def now_iso() -> str:
+    return utc_now().isoformat()
 
 
 __all__ = [
@@ -657,21 +634,3 @@ __all__ = [
     "normalize_utc_datetime",
     "utc_now",
 ]
-
-
-class MemoryEvidence(CompatModel):
-    """Normalized Hindsight evidence model retained for the original UI contract."""
-
-    source: str
-    fact: str
-    meeting_id: str
-    evidence: str
-    timestamp: str | None = None
-
-
-def generate_id() -> str:
-    return str(uuid4())
-
-
-def now_iso() -> str:
-    return utc_now().isoformat()

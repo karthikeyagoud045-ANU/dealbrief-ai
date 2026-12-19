@@ -2,6 +2,7 @@
 import uuid
 from typing import Any
 import streamlit as st
+import bleach
 
 from services.deals import get_pending_commitments
 from services.workflow import (
@@ -31,6 +32,15 @@ from ui.helpers import (
     validate_deal_input,
     validate_transcript_input,
 )
+
+
+ALLOWED_TAGS = ['b', 'i', 'u', 'em', 'strong', 'p', 'br', 'span', 'div', 'code', 'pre']
+ALLOWED_ATTRIBUTES = {'span': ['class'], 'div': ['class', 'style'], 'code': ['class']}
+
+
+def sanitize_html(text: str) -> str:
+    """Sanitize user-controlled HTML for safe rendering."""
+    return bleach.clean(text, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRIBUTES, strip=True)
 
 
 def _clear_extraction_state() -> None:
@@ -395,10 +405,11 @@ def render_brief_view(deal_id: str) -> None:
 
     # 1. Deal Snapshot & Previous Discussion (Historical Fact)
     st.markdown(
-        '<span class="pill pill-fact">Historical Fact</span> &nbsp; **Previous Discussion & Deal Snapshot**',
+        sanitize_html('<span class="pill pill-fact">Historical Fact</span> &nbsp; <strong>Previous Discussion &amp; Deal Snapshot</strong>'),
         unsafe_allow_html=True,
     )
-    st.markdown(f"<div class='db-card'>{briefing.get('summary', 'No summary available.')}</div>", unsafe_allow_html=True)
+    summary = sanitize_html(briefing.get('summary', 'No summary available.'))
+    st.markdown(f"<div class='db-card'>{summary}</div>", unsafe_allow_html=True)
 
     # 2. Priorities, Objections, Competitors
     c_left, c_right = st.columns(2)
@@ -444,7 +455,7 @@ def render_brief_view(deal_id: str) -> None:
     # 4. Suggested Agenda & Questions to Ask (AI Recommendations - clearly distinguished)
     st.markdown("---")
     st.markdown(
-        '<span class="pill pill-ai">AI Recommendation</span> &nbsp; **Suggested Agenda & Questions to Ask**',
+        sanitize_html('<span class="pill pill-ai">AI Recommendation</span> &nbsp; <strong>Suggested Agenda &amp; Questions to Ask</strong>'),
         unsafe_allow_html=True,
     )
     agenda_items = [
@@ -469,11 +480,11 @@ def render_brief_view(deal_id: str) -> None:
         st.info("No Hindsight memory evidence items were returned for this deal.")
     else:
         for ev in evidence_list:
-            source = ev.get("source", "hindsight")
-            m_id = ev.get("meeting_id", "unknown")
+            source = sanitize_html(ev.get("source", "hindsight"))
+            m_id = sanitize_html(ev.get("meeting_id", "unknown"))
             ts = format_short_date(ev.get("timestamp"))
-            fact_txt = ev.get("fact") or ev.get("text") or ""
-            quote = ev.get("evidence") or ""
+            fact_txt = sanitize_html(ev.get("fact") or ev.get("text") or "")
+            quote = sanitize_html(ev.get("evidence") or "")
             st.markdown(
                 f"""
                 <div class="db-card">

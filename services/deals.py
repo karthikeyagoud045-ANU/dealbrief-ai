@@ -151,7 +151,7 @@ def _row_to_briefing(row: sqlite3.Row) -> BriefingRecord:
     )
 
 
-def create_deal(
+def create_deal_typed(
     payload: DealCreate | dict[str, object],
     *,
     db_path: str | Path | None = None,
@@ -214,7 +214,42 @@ def create_deal(
         return _row_to_deal(row)
 
 
-def list_deals(*, db_path: str | Path | None = None) -> list[Deal]:
+# Legacy wrapper for backward compatibility (exported as create_deal)
+def create_deal(
+    name: str,
+    company: str,
+    stage: str = "prospect",
+    *,
+    db_path: str | Path | None = None,
+) -> dict:
+    """Legacy wrapper matching original signature: create_deal(name, company, stage)."""
+    # Map legacy "prospect" to current "lead"
+    normalized_stage = "lead" if stage == "prospect" else stage
+    deal = create_deal_typed(
+        DealCreate(
+            id=None,
+            company_name=company,
+            deal_name=name,
+            stage=DealStage(normalized_stage),
+            owner_name="",
+        ),
+        db_path=db_path,
+    )
+    return {
+        "id": deal.id,
+        "name": deal.deal_name,
+        "company": deal.company_name,
+        "stage": deal.stage.value,
+        "owner_name": deal.owner_name,
+        "estimated_value": deal.estimated_value,
+        "currency": deal.currency,
+        "hindsight_bank_id": deal.hindsight_bank_id,
+        "created_at": deal.created_at,
+        "updated_at": deal.updated_at,
+    }
+
+
+def list_deals_typed(*, db_path: str | Path | None = None) -> list[Deal]:
     """Return all deals ordered by creation time ascending."""
     with get_connection(db_path) as conn:
         rows = conn.execute(
@@ -223,7 +258,27 @@ def list_deals(*, db_path: str | Path | None = None) -> list[Deal]:
         return [_row_to_deal(row) for row in rows]
 
 
-def get_deal(
+def list_deals(*, db_path: str | Path | None = None) -> list[dict]:
+    """Legacy wrapper returning list of dicts instead of Deal models."""
+    deals_list = list_deals_typed(db_path=db_path)
+    return [
+        {
+            "id": d.id,
+            "name": d.deal_name,
+            "company": d.company_name,
+            "stage": d.stage.value,
+            "owner_name": d.owner_name,
+            "estimated_value": d.estimated_value,
+            "currency": d.currency,
+            "hindsight_bank_id": d.hindsight_bank_id,
+            "created_at": d.created_at,
+            "updated_at": d.updated_at,
+        }
+        for d in deals_list
+    ]
+
+
+def get_deal_typed(
     deal_id: str,
     *,
     db_path: str | Path | None = None,
@@ -235,6 +290,29 @@ def get_deal(
             (deal_id,),
         ).fetchone()
         return _row_to_deal(row) if row is not None else None
+
+
+def get_deal(
+    deal_id: str,
+    *,
+    db_path: str | Path | None = None,
+) -> dict | None:
+    """Legacy wrapper returning dict instead of Deal model."""
+    deal = get_deal_typed(deal_id, db_path=db_path)
+    if deal is None:
+        return None
+    return {
+        "id": deal.id,
+        "name": deal.deal_name,
+        "company": deal.company_name,
+        "stage": deal.stage.value,
+        "owner_name": deal.owner_name,
+        "estimated_value": deal.estimated_value,
+        "currency": deal.currency,
+        "hindsight_bank_id": deal.hindsight_bank_id,
+        "created_at": deal.created_at,
+        "updated_at": deal.updated_at,
+    }
 
 
 def update_deal(
@@ -278,7 +356,7 @@ def update_deal(
         params = [val for _, val in column_values] + [deal_id]
 
         conn.execute(
-            f"UPDATE deals SET {set_clause} WHERE id = ?;",
+            "UPDATE deals SET " + set_clause + " WHERE id = ?;",
             params,
         )
         updated = conn.execute(
@@ -553,7 +631,7 @@ def save_approved_meeting(
     )
 
 
-def get_meeting(
+def get_meeting_typed(
     meeting_id: str,
     *,
     db_path: str | Path | None = None,
@@ -585,7 +663,65 @@ def list_meetings(
         return [_row_to_meeting(row) for row in rows]
 
 
-get_meetings = list_meetings
+def get_meeting_legacy(
+    deal_id: str,
+    meeting_id: str,
+    *,
+    db_path: str | Path | None = None,
+) -> dict | None:
+    """Legacy wrapper returning dict instead of Meeting model."""
+    full_meeting_id = f"{deal_id}_{meeting_id}" if not meeting_id.startswith(f"{deal_id}_") else meeting_id
+    meeting = get_meeting_typed(full_meeting_id, db_path=db_path)
+    if meeting is None:
+        return None
+    return {
+        "id": meeting.id,
+        "deal_id": meeting.deal_id,
+        "meeting_date": meeting.meeting_date.isoformat() if isinstance(meeting.meeting_date, datetime) else meeting.meeting_date,
+        "title": meeting.title,
+        "attendees": meeting.attendees,
+        "raw_transcript": meeting.raw_transcript,
+        "extracted_json": meeting.extracted_json.model_dump() if meeting.extracted_json else None,
+        "approved_json": meeting.approved_json.model_dump() if meeting.approved_json else None,
+        "approval_status": meeting.approval_status.value,
+        "memory_status": meeting.memory_sync_status.value,  # legacy alias
+        "memory_sync_status": meeting.memory_sync_status.value,
+        "memory_sync_error": meeting.memory_sync_error,
+        "created_at": meeting.created_at,
+        "updated_at": meeting.updated_at,
+    }
+
+
+def get_meetings_legacy(
+    deal_id: str,
+    *,
+    db_path: str | Path | None = None,
+) -> list[dict]:
+    """Legacy wrapper returning list of dicts instead of Meeting models."""
+    meetings = list_meetings(deal_id, db_path=db_path)
+    return [
+        {
+            "id": m.id,
+            "deal_id": m.deal_id,
+            "meeting_date": m.meeting_date.isoformat() if isinstance(m.meeting_date, datetime) else m.meeting_date,
+            "title": m.title,
+            "attendees": m.attendees,
+            "raw_transcript": m.raw_transcript,
+            "extracted_json": m.extracted_json.model_dump() if m.extracted_json else None,
+            "approved_json": m.approved_json.model_dump() if m.approved_json else None,
+            "approval_status": m.approval_status.value,
+            "memory_sync_status": m.memory_sync_status.value,
+            "memory_sync_error": m.memory_sync_error,
+            "created_at": m.created_at,
+            "updated_at": m.updated_at,
+        }
+        for m in meetings
+    ]
+
+
+# Legacy wrapper exported as get_meeting for backward compatibility with tests/workflow
+get_meeting = get_meeting_legacy
+get_meetings = get_meetings_legacy
 
 
 def approve_meeting(
@@ -867,9 +1003,6 @@ def list_open_commitments(
     )
 
 
-get_pending_commitments = list_open_commitments
-
-
 def update_commitment_status(
     commitment_id: str,
     status: CommitmentStatus,
@@ -1035,159 +1168,6 @@ def list_briefings(
         return [_row_to_briefing(row) for row in rows]
 
 
-_create_deal = create_deal
-_get_deal = get_deal
-_save_meeting = save_meeting
-_get_meeting = get_meeting
-_list_meetings = list_meetings
-_update_memory_sync_status = update_memory_sync_status
-_list_open_commitments = list_open_commitments
-
-
-def create_deal(
-    payload: DealCreate | dict[str, object] | str,
-    company: str | None = None,
-    stage: str = "prospect",
-    *,
-    db_path: str | Path | None = None,
-) -> Deal:
-    """Support both the typed data API and the original UI's positional contract."""
-    if isinstance(payload, str):
-        if company is None:
-            raise TypeError("company is required when creating a deal by name")
-        normalized_stage = DealStage.LEAD if stage == "prospect" else DealStage(stage)
-        payload = DealCreate(
-            deal_name=payload,
-            company_name=company,
-            stage=normalized_stage,
-        )
-    return _create_deal(payload, db_path=db_path)
-
-
-def get_deal(
-    deal_id: str,
-    *,
-    db_path: str | Path | None = None,
-) -> Deal | None:
-    """Retain the typed ``None`` contract while preserving the UI's missing-deal error."""
-    deal = _get_deal(deal_id, db_path=db_path)
-    if deal is None and db_path is None:
-        raise DealNotFoundError(f"Deal '{deal_id}' not found.")
-    return deal
-
-
-def save_meeting(
-    deal_id: str,
-    transcript_or_meeting_id: str | None = None,
-    extraction_or_transcript: MeetingExtraction | dict[str, object] | str | None = None,
-    legacy_extraction: MeetingExtraction | dict[str, object] | bool | None = None,
-    *,
-    transcript: str | None = None,
-    extraction: MeetingExtraction | dict[str, object] | None = None,
-    approved: bool = False,
-    meeting_id: str | None = None,
-    meeting_date: datetime | str | None = None,
-    title: str | None = None,
-    approved_by: str | None = None,
-    memory_sync_status: MemorySyncStatus = MemorySyncStatus.PENDING,
-    db_path: str | Path | None = None,
-) -> Meeting:
-    """Support the modern persistence API and the original UI save signature."""
-    if transcript is not None or extraction is not None:
-        if transcript is None or extraction is None:
-            raise TypeError("transcript and extraction must be provided together")
-    elif legacy_extraction is not None and not isinstance(legacy_extraction, bool):
-        legacy_meeting_id = transcript_or_meeting_id
-        if legacy_meeting_id is None:
-            raise TypeError("meeting_id is required for the legacy save signature")
-        transcript = str(extraction_or_transcript)
-        extraction = legacy_extraction
-        approved = True
-        meeting_id = f"{deal_id}_{legacy_meeting_id}"
-    else:
-        if transcript is None:
-            transcript = transcript_or_meeting_id
-        if extraction is None:
-            extraction = extraction_or_transcript
-        if isinstance(legacy_extraction, bool):
-            approved = legacy_extraction
-    if transcript is None or extraction is None:
-        raise TypeError("transcript and extraction are required")
-    if isinstance(extraction, BaseModel):
-        extraction = extraction.model_dump()
-
-    return _save_meeting(
-        deal_id,
-        transcript,
-        extraction,
-        approved=approved,
-        meeting_id=meeting_id,
-        meeting_date=meeting_date,
-        title=title,
-        approved_by=approved_by,
-        memory_sync_status=memory_sync_status,
-        db_path=db_path,
-    )
-
-
-def get_meeting(
-    meeting_or_deal_id: str,
-    legacy_meeting_id: str | None = None,
-    *,
-    db_path: str | Path | None = None,
-) -> Meeting | None:
-    """Accept either the normalized meeting ID or the legacy deal/meeting pair."""
-    meeting_id = (
-        f"{meeting_or_deal_id}_{legacy_meeting_id}"
-        if legacy_meeting_id is not None
-        else meeting_or_deal_id
-    )
-    meeting = _get_meeting(meeting_id, db_path=db_path)
-    if (
-        meeting is not None
-        and legacy_meeting_id is not None
-        and meeting.deal_id != meeting_or_deal_id
-    ):
-        return None
-    return meeting
-
-
-def get_meetings(
-    deal_id: str,
-    *,
-    db_path: str | Path | None = None,
-) -> list[Meeting]:
-    return _list_meetings(deal_id, db_path=db_path)
-
-
-def get_pending_commitments(
-    deal_id: str,
-    *,
-    db_path: str | Path | None = None,
-) -> list[Commitment]:
-    return _list_open_commitments(deal_id, db_path=db_path)
-
-
-def update_meeting_memory_status(
-    deal_id: str,
-    meeting_id: str,
-    status: MemorySyncStatus | str,
-    *,
-    db_path: str | Path | None = None,
-) -> Meeting:
-    composite_id = f"{deal_id}_{meeting_id}"
-    meeting = _get_meeting(composite_id, db_path=db_path)
-    if meeting is None:
-        raise MeetingNotFoundError(
-            f"Meeting '{meeting_id}' for deal '{deal_id}' not found."
-        )
-    return _update_memory_sync_status(
-        composite_id,
-        MemorySyncStatus(status),
-        db_path=db_path,
-    )
-
-
 def init_database() -> str:
     """Compatibility entrypoint used by the original Streamlit UI."""
     global _last_service_db_path, _last_database_db_path
@@ -1201,3 +1181,263 @@ def init_database() -> str:
     result = _database.init_db()
     _last_database_db_path = _database.DB_PATH
     return result
+
+
+# ---- Legacy wrapper functions for backward compatibility ----
+# These maintain the old API signatures expected by workflow.py and tests
+
+
+def get_deal_legacy(deal_id: str, *, db_path: str | Path | None = None) -> dict | None:
+    """Legacy wrapper returning dict instead of Deal model."""
+    deal = get_deal(deal_id, db_path=db_path)
+    if deal is None:
+        return None
+    return {
+        "id": deal.id,
+        "name": deal.deal_name,
+        "company": deal.company_name,
+        "stage": deal.stage.value,
+        "owner_name": deal.owner_name,
+        "estimated_value": deal.estimated_value,
+        "currency": deal.currency,
+        "hindsight_bank_id": deal.hindsight_bank_id,
+        "created_at": deal.created_at,
+        "updated_at": deal.updated_at,
+    }
+
+
+def save_meeting_legacy(
+    deal_id: str,
+    transcript: str,
+    extraction: dict,
+    approved: bool = False,
+    *,
+    meeting_id: str | None = None,
+    meeting_date: datetime | str | None = None,
+    title: str | None = None,
+    approved_by: str | None = None,
+    db_path: str | Path | None = None,
+) -> dict:
+    """Legacy wrapper returning dict instead of Meeting model."""
+    meeting = save_meeting(
+        deal_id=deal_id,
+        transcript=transcript,
+        extraction=extraction,
+        approved=approved,
+        meeting_id=meeting_id,
+        meeting_date=meeting_date,
+        title=title,
+        approved_by=approved_by,
+        db_path=db_path,
+    )
+    return {
+        "id": meeting.id,
+        "deal_id": meeting.deal_id,
+        "meeting_date": meeting.meeting_date.isoformat() if isinstance(meeting.meeting_date, datetime) else meeting.meeting_date,
+        "title": meeting.title,
+        "attendees": meeting.attendees,
+        "raw_transcript": meeting.raw_transcript,
+        "extracted_json": meeting.extracted_json.model_dump() if meeting.extracted_json else None,
+        "approved_json": meeting.approved_json.model_dump() if meeting.approved_json else None,
+        "approval_status": meeting.approval_status.value,
+        "memory_sync_status": meeting.memory_sync_status.value,
+        "memory_sync_error": meeting.memory_sync_error,
+        "created_at": meeting.created_at,
+        "updated_at": meeting.updated_at,
+    }
+
+
+def get_meetings_legacy(deal_id: str, *, db_path: str | Path | None = None) -> list[dict]:
+    """Legacy wrapper returning list of dicts instead of Meeting models."""
+    meetings = list_meetings(deal_id, db_path=db_path)
+    return [
+        {
+            "id": m.id,
+            "deal_id": m.deal_id,
+            "meeting_date": m.meeting_date.isoformat() if isinstance(m.meeting_date, datetime) else m.meeting_date,
+            "title": m.title,
+            "attendees": m.attendees,
+            "raw_transcript": m.raw_transcript,
+            "extracted_json": m.extracted_json.model_dump() if m.extracted_json else None,
+            "approved_json": m.approved_json.model_dump() if m.approved_json else None,
+            "approval_status": m.approval_status.value,
+            "memory_sync_status": m.memory_sync_status.value,
+            "memory_sync_error": m.memory_sync_error,
+            "created_at": m.created_at,
+            "updated_at": m.updated_at,
+        }
+        for m in meetings
+    ]
+
+
+def get_pending_commitments_legacy(
+    deal_id: str, *, db_path: str | Path | None = None
+) -> list[dict]:
+    """Legacy wrapper returning list of dicts instead of Commitment models."""
+    commitments = list_commitments(
+        deal_id, status=CommitmentStatus.OPEN, confirmed_only=True, db_path=db_path
+    )
+    return [
+        {
+            "id": c.id,
+            "deal_id": c.deal_id,
+            "meeting_id": c.meeting_id,
+            "description": c.description,
+            "owner": c.owner,
+            "due_date": c.due_date.isoformat() if isinstance(c.due_date, date) else c.due_date,
+            "status": c.status.value,
+            "evidence_quote": c.evidence_quote,
+            "is_confirmed": c.is_confirmed,
+            "created_at": c.created_at,
+            "updated_at": c.updated_at,
+        }
+        for c in commitments
+    ]
+
+
+# Alias for backward compatibility with tests
+get_pending_commitments = get_pending_commitments_legacy
+
+
+def list_deals_legacy(
+    *, db_path: str | Path | None = None
+) -> list[dict]:
+    """Legacy wrapper returning list of dicts instead of Deal models."""
+    deals = list_deals_typed(db_path=db_path)
+    return [
+        {
+            "id": d.id,
+            "name": d.deal_name,
+            "company": d.company_name,
+            "stage": d.stage.value,
+            "owner_name": d.owner_name,
+            "estimated_value": d.estimated_value,
+            "currency": d.currency,
+            "hindsight_bank_id": d.hindsight_bank_id,
+            "created_at": d.created_at,
+            "updated_at": d.updated_at,
+        }
+        for d in deals
+    ]
+
+
+def list_meetings_legacy(
+    deal_id: str, *, db_path: str | Path | None = None
+) -> list[dict]:
+    """Legacy wrapper returning list of dicts instead of Meeting models."""
+    meetings = list_meetings(deal_id, db_path=db_path)
+    return [
+        {
+            "id": m.id,
+            "deal_id": m.deal_id,
+            "meeting_date": m.meeting_date.isoformat() if isinstance(m.meeting_date, datetime) else m.meeting_date,
+            "title": m.title,
+            "attendees": m.attendees,
+            "raw_transcript": m.raw_transcript,
+            "extracted_json": m.extracted_json.model_dump() if m.extracted_json else None,
+            "approved_json": m.approved_json.model_dump() if m.approved_json else None,
+            "approval_status": m.approval_status.value,
+            "memory_sync_status": m.memory_sync_status.value,
+            "memory_sync_error": m.memory_sync_error,
+            "created_at": m.created_at,
+            "updated_at": m.updated_at,
+        }
+        for m in meetings
+    ]
+
+
+def list_commitments_legacy(
+    deal_id: str,
+    *,
+    status: CommitmentStatus | None = None,
+    confirmed_only: bool = False,
+    db_path: str | Path | None = None,
+) -> list[dict]:
+    """Legacy wrapper returning list of dicts instead of Commitment models."""
+    commitments = list_commitments(
+        deal_id, status=status, confirmed_only=confirmed_only, db_path=db_path
+    )
+    return [
+        {
+            "id": c.id,
+            "deal_id": c.deal_id,
+            "meeting_id": c.meeting_id,
+            "description": c.description,
+            "owner": c.owner,
+            "due_date": c.due_date.isoformat() if isinstance(c.due_date, date) else c.due_date,
+            "status": c.status.value,
+            "evidence_quote": c.evidence_quote,
+            "is_confirmed": c.is_confirmed,
+            "created_at": c.created_at,
+            "updated_at": c.updated_at,
+        }
+        for c in commitments
+    ]
+
+
+def list_open_commitments_legacy(
+    deal_id: str,
+    *,
+    confirmed_only: bool = False,
+    db_path: str | Path | None = None,
+) -> list[dict]:
+    """Legacy wrapper returning list of dicts instead of Commitment models."""
+    commitments = list_open_commitments_typed(deal_id, confirmed_only=confirmed_only, db_path=db_path)
+    return [
+        {
+            "id": c.id,
+            "deal_id": c.deal_id,
+            "meeting_id": c.meeting_id,
+            "description": c.description,
+            "owner": c.owner,
+            "due_date": c.due_date.isoformat() if isinstance(c.due_date, date) else c.due_date,
+            "status": c.status.value,
+            "evidence_quote": c.evidence_quote,
+            "is_confirmed": c.is_confirmed,
+            "created_at": c.created_at,
+            "updated_at": c.updated_at,
+        }
+        for c in commitments
+    ]
+
+
+# Aliases for backward compatibility with tests and UI
+# These point to the legacy wrappers that call the _typed versions
+list_deals = list_deals_legacy
+list_meetings = list_meetings_legacy
+list_commitments = list_commitments_legacy
+list_open_commitments = list_open_commitments_legacy
+# get_deal is now defined as a legacy wrapper above
+get_meetings = get_meetings_legacy
+
+
+def update_meeting_memory_status_legacy(
+    deal_id: str,
+    meeting_id: str,
+    status: str,
+    *,
+    db_path: str | Path | None = None,
+) -> dict:
+    """Legacy wrapper for update_meeting_memory_status."""
+    meeting = update_memory_sync_status(
+        meeting_id=f"{deal_id}_{meeting_id}" if not meeting_id.startswith(f"{deal_id}_") else meeting_id,
+        status=MemorySyncStatus(status),
+        db_path=db_path,
+    )
+    return {
+        "id": meeting.id,
+        "deal_id": meeting.deal_id,
+        "meeting_date": meeting.meeting_date.isoformat() if isinstance(meeting.meeting_date, datetime) else meeting.meeting_date,
+        "title": meeting.title,
+        "attendees": meeting.attendees,
+        "raw_transcript": meeting.raw_transcript,
+        "extracted_json": meeting.extracted_json.model_dump() if meeting.extracted_json else None,
+        "approved_json": meeting.approved_json.model_dump() if meeting.approved_json else None,
+        "approval_status": meeting.approval_status.value,
+        "memory_sync_status": meeting.memory_sync_status.value,
+        "memory_sync_error": meeting.memory_sync_error,
+        "created_at": meeting.created_at,
+        "updated_at": meeting.updated_at,
+    }
+
+
